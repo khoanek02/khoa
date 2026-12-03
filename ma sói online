@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShadowVillage Online — Ma Sói Huyền Bí</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-night-1: #060913;
+    --bg-night-2: #0f172a;
+    --bg-day-1: #172554;
+    --bg-day-2: #1e3a8a;
+    --glass: rgba(15, 23, 42, 0.72);
+    --glass-strong: rgba(10, 15, 28, 0.86);
+    --glass-border: rgba(148, 163, 184, 0.18);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.35);
+    --wolf: #ef4444;
+    --wolf-glow: rgba(239, 68, 68, 0.35);
+    --village: #22c55e;
+    --solo: #c084fc;
+    --gold: #f59e0b;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    background: radial-gradient(circle at 82% 14%, rgba(99, 102, 241, 0.22), transparent 36%),
+                radial-gradient(circle at 15% 85%, rgba(239, 68, 68, 0.14), transparent 40%),
+                linear-gradient(160deg, var(--bg-night-1), var(--bg-night-2));
+    transition: background 0.8s ease;
+    overflow-x: hidden;
+  }
+
+  body.day-theme {
+    background: radial-gradient(circle at 82% 14%, rgba(251, 191, 36, 0.28), transparent 38%),
+                radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.2), transparent 42%),
+                linear-gradient(160deg, #0f172a, #1e3a8a);
+  }
+
+  /* TRĂNG / MẶT TRỜI TRANG TRÍ NỀN */
+  .celestial-orb {
+    position: fixed;
+    top: 36px;
+    right: 6%;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(circle at 35% 35%, #f8fafc, #cbd5e1 60%, #64748b);
+    box-shadow: 0 0 60px rgba(226, 232, 240, 0.35), 0 0 120px rgba(99, 102, 241, 0.25);
+    transition: all 0.8s ease;
+  }
+
+  body.day-theme .celestial-orb {
+    background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b 70%, #ea580c);
+    box-shadow: 0 0 70px rgba(251, 191, 36, 0.55), 0 0 140px rgba(245, 158, 11, 0.3);
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .logo-title {
+    font-family: "Cinzel", serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    background: linear-gradient(90deg, #f8fafc, #7dd3fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .pill {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--glass-border);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill-live {
+    border-color: rgba(34, 197, 94, 0.55);
+    color: #86efac;
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.22);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 11px;
+    padding: 9px 15px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.15s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    filter: brightness(1.08);
+  }
+
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(22, 163, 74, 0.35);
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
+  }
+
+  .btn-ghost {
+    background: rgba(30, 41, 59, 0.75);
+    color: var(--text);
+    border: 1px solid var(--glass-border);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  input, select {
+    background: rgba(9, 14, 26, 0.85);
+    border: 1px solid var(--glass-border);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+  }
+
+  /* CARD GLASS */
+  .card {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  }
+
+  .card h2, .card h3 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    color: #e2e8f0;
+  }
+
+  /* LOBBY */
+  .lobby-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.28fr;
+    gap: 16px;
+  }
+
+  .wardrobe-panel {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 14px;
+    align-items: center;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .avatar-box {
+    width: 96px;
+    height: 96px;
+    border-radius: 20px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.9));
+    border: 1px solid var(--glass-border);
+    display: grid;
+    place-items: center;
+    margin: 0 auto;
+  }
+
+  .status-banner {
+    background: rgba(14, 116, 144, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 12px;
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #bae6fd;
+  }
+
+  .seats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+
+  .seat-card {
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    transition: border-color 0.2s ease;
+  }
+
+  .seat-card.occupied {
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .badge-human { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+  .badge-bot { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+  .badge-open { background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
+
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .role-item {
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 12.5px;
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+
+  .role-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(148, 163, 184, 0.4);
+  }
+
+  .role-item strong { display: block; margin-bottom: 4px; font-size: 13px; }
+  .role-item span { color: var(--muted); line-height: 1.4; display: block; }
+
+  /* GAME BOARD */
+  .game-layout {
+    display: grid;
+    grid-template-columns: 1.42fr 1fr;
+    gap: 16px;
+  }
+
+  .players-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 11px;
+  }
+
+  .player-tile {
+    background: var(--glass-strong);
+    border: 2px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .player-tile.pickable {
+    cursor: pointer;
+    border-color: rgba(56, 189, 248, 0.65);
+  }
+
+  .player-tile.pickable:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.22);
+  }
+
+  .player-tile.picked {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 10px 24px rgba(245, 158, 11, 0.25);
+  }
+
+  .player-tile.eliminated {
+    opacity: 0.42;
+    filter: grayscale(0.9);
+  }
+
+  .seat-num {
+    position: absolute;
+    top: 7px;
+    left: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .vote-tag {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.45);
+  }
+
+  .pt-name { font-size: 13px; font-weight: 700; margin-top: 7px; }
+  .pt-title { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .pt-role {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    display: inline-block;
+    background: rgba(30, 41, 59, 0.85);
+    color: #cbd5e1;
+  }
+
+  .pt-role.wolf { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+  .pt-role.village { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+  .pt-role.solo { background: rgba(192, 132, 252, 0.2); color: #e9d5ff; }
+
+  .action-panel {
+    background: var(--glass-strong);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 14px;
+    padding: 13px 15px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .chat-log {
+    height: 360px;
+    overflow-y: auto;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  .chat-line {
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: rgba(30, 41, 59, 0.45);
+    line-height: 1.45;
+  }
+
+  .line-sys { color: #7dd3fc; font-weight: 600; background: rgba(14, 116, 144, 0.22); }
+  .line-danger { color: #fca5a5; font-weight: 600; background: rgba(185, 28, 28, 0.22); }
+  .line-safe { color: #86efac; font-weight: 600; background: rgba(21, 128, 61, 0.22); }
+  .line-wolf { color: #fca5a5; background: rgba(239, 68, 68, 0.2); border-left: 3px solid #ef4444; }
+  .line-dm { color: #e9d5ff; background: rgba(168, 85, 247, 0.2); border-left: 3px solid #c084fc; }
+
+  .quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .q-btn {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid var(--glass-border);
+    color: var(--muted);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .q-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  /* CUSTOM SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+
+  @media (max-width: 920px) {
+    .lobby-layout, .game-layout { grid-template-columns: 1fr; }
+    .players-board { grid-template-columns: repeat(2, 1fr); }
+    .roles-grid { grid-template-columns: 1fr 1fr; }
+    .celestial-orb { width: 70px; height: 70px; top: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="celestial-orb" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-title">🐺 SHADOWVILLAGE</span>
+      <span class="pill" id="uiRoomCode">Phòng: Chưa kết nối</span>
+      <span class="pill" id="uiPhaseLabel">Sảnh chờ</span>
+    </div>
+    <div class="row">
+      <button class="btn btn-ghost" id="btnSound" onclick="toggleSound()">🔊 Âm thanh: Bật</button>
+      <button class="btn btn-ghost" id="btnCopyInvite" style="display:none;" onclick="copyInviteInfo()">Sao chép mã mời 📋</button>
+      <button class="btn btn-primary" id="btnAdvance" style="display:none;" onclick="hostNextStage()">Chuyển giai đoạn ⏭</button>
+      <button class="btn btn-danger" id="btnExitRoom" style="display:none;" onclick="exitRoom()">Rời phòng</button>
+    </div>
+  </header>
+
+  <!-- SẢNH CHỜ & TÙY CHỈNH -->
+  <section class="lobby-layout" id="lobbyView">
+    <div class="card">
+      <h2>1. Hồ sơ & Tủ trang phục</h2>
+      <div class="row">
+        <input id="playerName" type="text" maxlength="16" placeholder="Tên hiển thị" value="Khoa" style="flex:1;" />
+        <input id="playerTitle" type="text" maxlength="20" placeholder="Danh hiệu" value="Thợ săn đêm" style="flex:1;" />
+      </div>
+
+      <div class="wardrobe-panel">
+        <div class="avatar-box" id="avatarPreview"></div>
+        <div class="row">
+          <select id="optAnimal" onchange="updateAvatarPreview()">
+            <option value="wolf">🐺 Sói Đêm</option>
+            <option value="fox">🦊 Cáo Tinh Ranh</option>
+            <option value="owl">🦉 Cú Tiên Tri</option>
+            <option value="bear">🐻 Gấu Vệ Sĩ</option>
+            <option value="knight">🛡️ Hiệp Sĩ</option>
+          </select>
+          <select id="optHat" onchange="updateAvatarPreview()">
+            <option value="none">Không mũ</option>
+            <option value="crown">👑 Vương miện</option>
+            <option value="hood">🧥 Mũ trùm bóng đêm</option>
+            <option value="hat">🎩 Mũ pháp sư</option>
+          </select>
+          <select id="optAura" onchange="updateAvatarPreview()">
+            <option value="none">Không hào quang</option>
+            <option value="gold">✨ Hào quang Vàng</option>
+            <option value="red">🔥 Hào quang Đỏ</option>
+            <option value="blue">❄️ Hào quang Xanh</option>
+          </select>
+        </div>
+      </div>
+
+      <h2>2. Chơi Online với Bạn Bè (Khác máy / Điện thoại)</h2>
+      <div class="row">
+        <input id="roomCodeInput" type="text" maxlength="12" placeholder="Nhập mã phòng (VD: KHOA99)" value="KHOA99" />
+        <button class="btn btn-primary" onclick="createOnlineRoom()">Tạo phòng Online</button>
+        <button class="btn btn-success" onclick="joinOnlineRoom()">Vào phòng bạn bè</button>
+      </div>
+      <div class="status-banner" id="netStatus">
+        Chủ phòng bấm <strong>"Tạo phòng Online"</strong> rồi gửi mã phòng cho bạn bè. Bạn bè mở cùng đường link web này, nhập đúng mã phòng và bấm <strong>"Vào phòng bạn bè"</strong>.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h3>Danh sách ghế (<span id="seatSummary">0/8</span>)</h3>
+        <div class="row">
+          <button class="btn btn-ghost" id="btnAddBot" onclick="addBot()">+ Thêm Bot AI</button>
+          <button class="btn btn-success" id="btnStartGame" onclick="hostStartGame()" disabled>Bắt đầu ván</button>
+        </div>
+      </div>
+
+      <div class="seats-grid" id="seatsList"></div>
+
+      <h3>Bách khoa 17 vai trò</h3>
+      <div class="row">
+        <button class="btn btn-ghost" onclick="renderRoleList('ALL')">Tất cả (17)</button>
+        <button class="btn btn-ghost" onclick="renderRoleList('village')">Dân Làng</button>
+        <button class="btn btn-ghost" onclick="renderRoleList('wolf')">Ma Sói</button>
+        <button class="btn btn-ghost" onclick="renderRoleList('solo')">Độc Lập</button>
+      </div>
+      <div class="roles-grid" id="rolesCatalog"></div>
+    </div>
+  </section>
+
+  <!-- BÀN CHƠI -->
+  <main class="game-layout" id="gameView" style="display:none;">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <h3 id="boardHeading">Bàn chơi</h3>
+        <span class="pill" id="myRoleBadge">Vai trò: ---</span>
+      </div>
+
+      <div class="players-board" id="playersBoard"></div>
+
+      <div class="action-panel">
+        <div id="actionHint" style="font-size:13.5px;line-height:1.45;">Đang chờ đồng bộ...</div>
+        <button class="btn btn-primary" id="btnLockChoice" style="display:none;" onclick="lockChoice()">Chốt lựa chọn</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Kênh thảo luận & Tin nhắn</h3>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="quick-bar">
+        <button class="q-btn" onclick="quickSay('Mình là Dân làng!')">Mình là Dân</button>
+        <button class="q-btn" onclick="quickSay('Ai có thông tin từ Tiên tri chưa?')">Hỏi Tiên tri</button>
+        <button class="q-btn" onclick="quickSay('Khoan hãy vote vội, phân tích đã!')">Khoan vote</button>
+      </div>
+      <div class="row">
+        <select id="dmTarget">
+          <option value="ALL">Kênh chung</option>
+        </select>
+        <input id="chatText" type="text" style="flex:1;" placeholder="Nhập tin nhắn..." onkeydown="if(event.key==='Enter')dispatchChat()" />
+        <button class="btn btn-primary" onclick="dispatchChat()">Gửi</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const ROLE_CATALOG = [
+    { id: "VILLAGER", name: "Dân Làng", team: "village", desc: "Thảo luận và bỏ phiếu tìm ra Ma Sói vào ban ngày." },
+    { id: "SEER", name: "Tiên Tri", team: "village", desc: "Soi 1 người mỗi đêm để biết chính xác vai trò." },
+    { id: "AURA_SEER", name: "Thầy Bói Hào Quang", team: "village", desc: "Soi 1 người mỗi đêm để xem có thuộc phe nguy hiểm không." },
+    { id: "DOCTOR", name: "Bác Sĩ", team: "village", desc: "Cứu 1 người khỏi bị Ma Sói tấn công mỗi đêm." },
+    { id: "BODYGUARD", name: "Vệ Sĩ", team: "village", desc: "Bảo vệ 1 người; nếu bị cắn, Vệ Sĩ đỡ đòn thay." },
+    { id: "HUNTER", name: "Thợ Săn", team: "village", desc: "Khi bị loại, kéo theo 1 người chơi khác." },
+    { id: "MAYOR", name: "Thị Trưởng", team: "village", desc: "Phiếu bỏ phiếu của Thị Trưởng tính 2 phiếu." },
+    { id: "MEDIUM", name: "Thầy Đồng", team: "village", desc: "Biết vai trò của người vừa bị loại." },
+    { id: "JAILER", name: "Cai Ngục", team: "village", desc: "Giam 1 người vào ban đêm để khóa hành động." },
+    { id: "WEREWOLF", name: "Ma Sói", team: "wolf", desc: "Cùng bầy Sói cắn 1 mục tiêu vào ban đêm." },
+    { id: "ALPHA_WOLF", name: "Sói Đầu Đàn", team: "wolf", desc: "Cắn mạnh và dẫn dắt bầy Sói trong đêm." },
+    { id: "WOLF_SEER", name: "Sói Tiên Tri", team: "wolf", desc: "Ma Sói có khả năng soi vai trò của người khác." },
+    { id: "MINION", name: "Tay Sai Sói", team: "wolf", desc: "Phe Sói, hỗ trợ Sói giành chiến thắng." },
+    { id: "SERIAL_KILLER", name: "Kẻ Sát Nhân", team: "solo", desc: "Tự hành động mỗi đêm và thắng khi sống sót cuối cùng." },
+    { id: "ARSONIST", name: "Kẻ Phóng Hỏa", team: "solo", desc: "Tưới xăng từng đêm và kích nổ thiêu rụi toàn bộ mục tiêu đã tưới." },
+    { id: "JESTER", name: "Thằng Ngố", team: "solo", desc: "Thắng riêng nếu bị làng bỏ phiếu treo cổ." },
+    { id: "FOOL", name: "Kẻ Khờ", team: "solo", desc: "Chiến thắng độc lập khi đạt điều kiện đặc biệt của riêng mình." }
+  ];
+
+  const PEER_PREFIX = "sv_masoi_2026_";
+  const clientUid = "p_" + Math.random().toString(36).slice(2, 9);
+
+  let peer = null;
+  let hostConn = null;
+  let guestConns = [];
+  let activeRoom = "";
+  let amHost = false;
+  let seats = [];
+  let match = null;
+  let chosenTargetId = null;
+  let choiceLocked = false;
+  let soundOn = true;
+
+  function playTone(freq = 520, duration = 0.08) {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch {}
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById("btnSound").textContent = soundOn ? "🔊 Âm thanh: Bật" : "🔇 Âm thanh: Tắt";
+  }
+
+  function setStatus(htmlText) {
+    document.getElementById("netStatus").innerHTML = htmlText;
+  }
+
+  function readWardrobe() {
+    return {
+      animal: document.getElementById("optAnimal").value,
+      hat: document.getElementById("optHat").value,
+      aura: document.getElementById("optAura").value
+    };
+  }
+
+  function renderAvatarHtml(cfg, px = 54) {
+    const icon = { wolf: "🐺", fox: "🦊", owl: "🦉", bear: "🐻", knight: "🛡️" }[cfg.animal] || "🐺";
+    const hat = { none: "", crown: "👑", hood: "🧥", hat: "🎩" }[cfg.hat] || "";
+    const glowMap = {
+      none: "border: 2px solid rgba(148,163,184,0.3);",
+      gold: "border: 2px solid #f59e0b; box-shadow: 0 0 14px rgba(245,158,11,0.55);",
+      red: "border: 2px solid #ef4444; box-shadow: 0 0 14px rgba(239,68,68,0.55);",
+      blue: "border: 2px solid #38bdf8; box-shadow: 0 0 14px rgba(56,189,248,0.55);"
+    };
+    const glowCss = glowMap[cfg.aura] || glowMap.none;
+    return `<div style="width:${px}px;height:${px}px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #334155, #0f172a);display:grid;place-items:center;font-size:${Math.round(px*0.46)}px;position:relative;${glowCss}">
+      <span>${icon}</span>
+      ${hat ? `<span style="position:absolute;top:-7px;font-size:${Math.round(px*0.34)}px;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.6));">${hat}</span>` : ""}
+    </div>`;
+  }
+
+  function updateAvatarPreview() {
+    document.getElementById("avatarPreview").innerHTML = renderAvatarHtml(readWardrobe(), 72);
+  }
+
+  function renderRoleList(filterTeam) {
+    const list = filterTeam === "ALL" ? ROLE_CATALOG : ROLE_CATALOG.filter(r => r.team === filterTeam);
+    const teamText = { village: "Dân Làng", wolf: "Ma Sói", solo: "Độc Lập" };
+    const teamClr = { village: "#86efac", wolf: "#fca5a5", solo: "#e9d5ff" };
+    document.getElementById("rolesCatalog").innerHTML = list.map(r => `
+      <div class="role-item">
+        <strong style="color:${teamClr[r.team]};">${r.name} · ${teamText[r.team]}</strong>
+        <span>${r.desc}</span>
+      </div>
+    `).join("");
+  }
+
+  function resetSeats(withSelf = true) {
+    seats = Array.from({ length: 8 }, (_, idx) => ({
+      seatNo: idx + 1,
+      uid: null,
+      name: "",
+      title: "",
+      wardrobe: { animal: "wolf", hat: "none", aura: "none" },
+      bot: false
+    }));
+    if (withSelf) {
+      seats[0] = {
+        seatNo: 1,
+        uid: clientUid,
+        name: document.getElementById("playerName").value.trim() || "Chủ phòng",
+        title: document.getElementById("playerTitle").value.trim() || "Chủ làng",
+        wardrobe: readWardrobe(),
+        bot: false
+      };
+    }
+  }
+
+  function cleanupPeer() {
+    guestConns.forEach(c => { try { c.close(); } catch {} });
+    guestConns = [];
+    if (hostConn) { try { hostConn.close(); } catch {} hostConn = null; }
+    if (peer) { try { peer.destroy(); } catch {} peer = null; }
+  }
+
+  function cleanRoomCode() {
+    return (document.getElementById("roomCodeInput").value.trim() || "KHOA99")
+      .toUpperCase()
+      .replace(/[^A-Z0-9_-]/g, "");
+  }
+
+  function createOnlineRoom() {
+    if (typeof Peer === "undefined") {
+      setStatus("❌ Không tải được thư viện PeerJS. Kiểm tra kết nối mạng của bạn.");
+      return;
+    }
+    cleanupPeer();
+    const code = cleanRoomCode();
+    activeRoom = code;
+    amHost = true;
+    setStatus("⏳ Đang khởi tạo phòng online <strong>" + code + "</strong>...");
+
+    peer = new Peer(PEER_PREFIX + code);
+
+    peer.on("open", () => {
+      playTone(660, 0.12);
+      resetSeats(true);
+      paintSeats();
+      document.getElementById("uiRoomCode").textContent = "🟢 Phòng: " + code;
+      document.getElementById("uiRoomCode").classList.add("pill-live");
+      document.getElementById("btnCopyInvite").style.display = "inline-block";
+      document.getElementById("btnExitRoom").style.display = "inline-block";
+      document.getElementById("btnAddBot").disabled = false;
+      setStatus("✅ Phòng <strong>" + code + "</strong> đã mở! Gửi mã <strong>" + code + "</strong> cho bạn bè để họ vào chơi cùng.");
+    });
+
+    peer.on("connection", (conn) => {
+      guestConns.push(conn);
+      conn.on("data", (msg) => handleHostIncoming(conn, msg));
+      conn.on("close", () => {
+        guestConns = guestConns.filter(c => c !== conn);
+        if (conn.playerUid) {
+          const seat = seats.find(s => s.uid === conn.playerUid);
+          if (seat) {
+            seat.uid = null;
+            seat.name = "";
+            seat.title = "";
+            seat.bot = false;
+            paintSeats();
+            broadcastToGuests({ kind: "LOBBY_SYNC", seats });
+          }
+        }
+      });
+    });
+
+    peer.on("error", (err) => {
+      if (err.type === "unavailable-id") {
+        setStatus("⚠️ Mã phòng <strong>" + code + "</strong> đang có người dùng. Hãy đổi mã khác hoặc bấm <strong>Vào phòng bạn bè</strong>.");
+      } else {
+        setStatus("❌ Lỗi kết nối: " + err.type);
+      }
+    });
+  }
+
+  function joinOnlineRoom() {
+    if (typeof Peer === "undefined") {
+      setStatus("❌ Không tải được thư viện PeerJS. Kiểm tra kết nối mạng của bạn.");
+      return;
+    }
+    cleanupPeer();
+    const code = cleanRoomCode();
+    activeRoom = code;
+    amHost = false;
+    setStatus("⏳ Đang kết nối tới phòng <strong>" + code + "</strong>...");
+
+    peer = new Peer();
+
+    peer.on("open", () => {
+      hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+
+      hostConn.on("open", () => {
+        playTone(660, 0.12);
+        resetSeats(false);
+        document.getElementById("uiRoomCode").textContent = "🟢 Phòng: " + code;
+        document.getElementById("uiRoomCode").classList.add("pill-live");
+        document.getElementById("btnCopyInvite").style.display = "inline-block";
+        document.getElementById("btnExitRoom").style.display = "inline-block";
+        document.getElementById("btnAddBot").disabled = true;
+        setStatus("✅ Đã vào phòng <strong>" + code + "</strong>! Chờ chủ phòng bắt đầu ván.");
+
+        hostConn.send({
+          kind: "JOIN_HELLO",
+          member: {
+            uid: clientUid,
+            name: document.getElementById("playerName").value.trim() || "Bạn bè",
+            title: document.getElementById("playerTitle").value.trim() || "Khách mời",
+            wardrobe: readWardrobe()
+          }
+        });
+      });
+
+      hostConn.on("data", (msg) => handleGuestIncoming(msg));
+
+      hostConn.on("close", () => {
+        setStatus("⚠️ Mất kết nối với chủ phòng.");
+      });
+    });
+
+    peer.on("error", (err) => {
+      setStatus("❌ Không tìm thấy phòng <strong>" + code + "</strong> (" + err.type + "). Hãy kiểm tra lại mã phòng.");
+    });
+  }
+
+  function handleHostIncoming(conn, data) {
+    if (!data || !amHost) return;
+    if (data.kind === "JOIN_HELLO") {
+      conn.playerUid = data.member.uid;
+      let seat = seats.find(s => s.uid === data.member.uid);
+      if (!seat) seat = seats.find(s => !s.uid);
+      if (seat) {
+        seat.uid = data.member.uid;
+        seat.name = data.member.name;
+        seat.title = data.member.title;
+        seat.wardrobe = data.member.wardrobe;
+        seat.bot = false;
+        playTone(580, 0.08);
+        paintSeats();
+        broadcastToGuests({ kind: "LOBBY_SYNC", seats });
+      } else {
+        conn.send({ kind: "ROOM_FULL" });
+      }
+    } else if (data.kind === "ACTION_SUBMIT" && match) {
+      match.picks[data.actor] = data.target;
+      broadcastToGuests({ kind: "MATCH_SYNC", match });
+    } else if (data.kind === "CHAT_SUBMIT" && match) {
+      pushLog(data.entry);
+      paintMatch();
+      broadcastToGuests({ kind: "MATCH_SYNC", match });
+    }
+  }
+
+  function handleGuestIncoming(data) {
+    if (!data) return;
+    if (data.kind === "ROOM_FULL") {
+      setStatus("⚠️ Phòng đã đủ 8/8 người chơi.");
+    } else if (data.kind === "LOBBY_SYNC") {
+      seats = data.seats;
+      paintSeats();
+    } else if (data.kind === "MATCH_SYNC") {
+      const prevStage = match ? match.stage : "";
+      const prevDay = match ? match.day : 0;
+      match = data.match;
+      if (prevStage !== match.stage || prevDay !== match.day) {
+        chosenTargetId = null;
+        choiceLocked = false;
+        playTone(440, 0.12);
+      }
+      document.getElementById("lobbyView").style.display = "none";
+      document.getElementById("gameView").style.display = "grid";
+      paintMatch();
+    }
+  }
+
+  function broadcastToGuests(payload) {
+    guestConns.forEach(c => {
+      if (c.open) {
+        try { c.send(payload); } catch {}
+      }
+    });
+  }
+
+  function copyInviteInfo() {
+    const shareText = `Vào chơi Ma Sói chung với mình! Mở trang web Ma Sói, nhập mã phòng: ${activeRoom} rồi bấm "Vào phòng bạn bè".`;
+    navigator.clipboard?.writeText(shareText).then(() => {
+      setStatus("📋 Đã sao chép lời mời kèm mã phòng <strong>" + activeRoom + "</strong>! Gửi qua Zalo/Messenger cho bạn bè nhé.");
+    });
+  }
+
+  function exitRoom() {
+    cleanupPeer();
+    match = null;
+    amHost = false;
+    document.body.classList.remove("day-theme");
+    document.getElementById("gameView").style.display = "none";
+    document.getElementById("lobbyView").style.display = "grid";
+    document.getElementById("btnExitRoom").style.display = "none";
+    document.getElementById("btnCopyInvite").style.display = "none";
+    document.getElementById("btnAdvance").style.display = "none";
+    document.getElementById("uiRoomCode").textContent = "Phòng: Chưa kết nối";
+    document.getElementById("uiRoomCode").classList.remove("pill-live");
+    document.getElementById("uiPhaseLabel").textContent = "Sảnh chờ";
+    resetSeats(true);
+    paintSeats();
+    setStatus("Đã rời phòng. Bạn có thể tạo phòng mới hoặc nhập mã phòng khác.");
+  }
+
+  function addBot() {
+    if (!amHost) return;
+    const free = seats.find(s => !s.uid);
+    if (!free) return;
+    const names = ["Bot Sói", "Bot Tiên Tri", "Bot Thị Trưởng", "Bot Vệ Sĩ", "Bot Thợ Săn", "Bot Dân Làng"];
+    const animals = ["fox", "owl", "bear", "knight", "wolf"];
+    free.uid = "bot_" + free.seatNo;
+    free.name = names[(free.seatNo - 1) % names.length];
+    free.title = "Trợ lý AI";
+    free.wardrobe = { animal: animals[free.seatNo % animals.length], hat: "none", aura: "none" };
+    free.bot = true;
+    playTone(500, 0.06);
+    paintSeats();
+    broadcastToGuests({ kind: "LOBBY_SYNC", seats });
+  }
+
+  function paintSeats() {
+    const occupied = seats.filter(s => s.uid);
+    document.getElementById("seatSummary").textContent = `${occupied.length}/8`;
+    document.getElementById("btnStartGame").disabled = !amHost || occupied.length < 4;
+
+    document.getElementById("seatsList").innerHTML = seats.map(s => {
+      if (!s.uid) {
+        return `<div class="seat-card"><span>Ghế #${s.seatNo}</span><span class="badge badge-open">Trống</span></div>`;
+      }
+      const tag = s.bot
+        ? `<span class="badge badge-bot">Bot AI</span>`
+        : `<span class="badge badge-human">${s.uid === clientUid ? "Bạn" : "Người thật"}</span>`;
+      return `<div class="seat-card occupied">
+        <div><strong>#${s.seatNo} ${escapeText(s.name)}</strong> <small style="color:var(--muted);">(${escapeText(s.title)})</small></div>
+        ${tag}
+      </div>`;
+    }).join("");
+  }
+
+  function hostStartGame() {
+    if (!amHost) return;
+    const active = seats.filter(s => s.uid);
+    if (active.length < 4) return;
+
+    const shuffledRoles = [...ROLE_CATALOG].sort(() => Math.random() - 0.5).slice(0, active.length);
+    if (!shuffledRoles.some(r => r.team === "wolf")) {
+      shuffledRoles[0] = ROLE_CATALOG.find(r => r.id === "WEREWOLF");
+    }
+
+    chosenTargetId = null;
+    choiceLocked = false;
+    playTone(720, 0.14);
+
+    match = {
+      day: 1,
+      stage: "NIGHT",
+      players: active.map((s, idx) => ({
+        uid: s.uid,
+        seatNo: s.seatNo,
+        name: s.name,
+        title: s.title,
+        wardrobe: s.wardrobe,
+        bot: s.bot,
+        role: shuffledRoles[idx],
+        alive: true,
+        votes: 0
+      })),
+      picks: {},
+      logs: [{ text: `🌙 Ván đấu tại phòng ${activeRoom} bắt đầu! Đêm 1 mở màn.`, cls: "line-sys" }]
+    };
+
+    document.getElementById("lobbyView").style.display = "none";
+    document.getElementById("gameView").style.display = "grid";
+    broadcastToGuests({ kind: "MATCH_SYNC", match });
+    paintMatch();
+  }
+
+  function pushLog(entry) {
+    if (!match) return;
+    match.logs.push(entry);
+    if (match.logs.length > 140) match.logs.shift();
+  }
+
+  function hostNextStage() {
+    if (!amHost || !match || match.stage === "OVER") return;
+    playTone(540, 0.1);
+    if (match.stage === "NIGHT") resolveNight();
+    else if (match.stage === "VOTE") resolveVote();
+  }
+
+  function resolveNight() {
+    const alive = match.players.filter(p => p.alive);
+    alive.filter(p => p.bot).forEach(bot => {
+      const options = alive.filter(x => x.uid !== bot.uid);
+      if (options.length) match.picks[bot.uid] = options[Math.floor(Math.random() * options.length)].uid;
+    });
+
+    let savedUid = null;
+    let wolfTargetUid = null;
+    const seerNotes = [];
+
+    alive.forEach(actor => {
+      const targetId = match.picks[actor.uid];
+      if (!targetId) return;
+      if (actor.role.id === "DOCTOR" || actor.role.id === "BODYGUARD") savedUid = targetId;
+      if (actor.role.team === "wolf" && !wolfTargetUid) wolfTargetUid = targetId;
+      if (actor.role.id === "SEER" || actor.role.id === "WOLF_SEER") {
+        const target = match.players.find(p => p.uid === targetId);
+        if (target) seerNotes.push({ uid: actor.uid, name: target.name, role: target.role.name });
+      }
+    });
+
+    pushLog({ text: `☀️ Trời sáng — Ngày ${match.day}`, cls: "line-sys" });
+    seerNotes.forEach(n => {
+      pushLog({ text: `🔮 [Riêng Tiên Tri] ${n.name} là ${n.role}.`, cls: "line-safe", onlyUid: n.uid });
+    });
+
+    if (wolfTargetUid) {
+      const victim = match.players.find(p => p.uid === wolfTargetUid && p.alive);
+      if (victim) {
+        if (victim.uid === savedUid) {
+          pushLog({ text: `🛡️ ${victim.name} đã được bảo vệ an toàn trong đêm!`, cls: "line-safe" });
+        } else {
+          victim.alive = false;
+          pushLog({ text: `💀 ${victim.name} (${victim.role.name}) đã bị loại trong đêm.`, cls: "line-danger" });
+        }
+      }
+    }
+
+    match.picks = {};
+    match.players.forEach(p => p.votes = 0);
+    chosenTargetId = null;
+    choiceLocked = false;
+
+    if (!evaluateVictory()) {
+      match.stage = "VOTE";
+      pushLog({ text: `⚖️ Giai đoạn bỏ phiếu ban ngày (Ngày ${match.day}).`, cls: "line-sys" });
+    }
+
+    broadcastToGuests({ kind: "MATCH_SYNC", match });
+    paintMatch();
+  }
+
+  function resolveVote() {
+    const alive = match.players.filter(p => p.alive);
+    alive.filter(p => p.bot).forEach(bot => {
+      const pool = alive.filter(x => x.uid !== bot.uid);
+      if (pool.length && Math.random() > 0.2) {
+        match.picks[bot.uid] = pool[Math.floor(Math.random() * pool.length)].uid;
+      }
+    });
+
+    match.players.forEach(p => p.votes = 0);
+    Object.entries(match.picks).forEach(([voterUid, targetUid]) => {
+      const voter = match.players.find(p => p.uid === voterUid && p.alive);
+      const target = match.players.find(p => p.uid === targetUid && p.alive);
+      if (voter && target) {
+        target.votes += (voter.role.id === "MAYOR" ? 2 : 1);
+      }
+    });
+
+    let topCount = 0;
+    let leaders = [];
+    alive.forEach(p => {
+      if (p.votes > topCount) { topCount = p.votes; leaders = [p]; }
+      else if (p.votes === topCount && topCount > 0) leaders.push(p);
+    });
+
+    if (leaders.length === 1 && topCount > 0) {
+      const outPlayer = leaders[0];
+      outPlayer.alive = false;
+      pushLog({ text: `🪢 Làng bỏ phiếu loại ${outPlayer.name} (${outPlayer.role.name}) với ${topCount} phiếu.`, cls: "line-danger" });
+      if (outPlayer.role.id === "JESTER") {
+        match.stage = "OVER";
+        pushLog({ text: `🃏 THẰNG NGỐ (${outPlayer.name}) ĐÃ THẮNG VÌ BỊ TREO CỔ!`, cls: "line-safe" });
+        broadcastToGuests({ kind: "MATCH_SYNC", match });
+        paintMatch();
+        return;
+      }
+    } else {
+      pushLog({ text: `⚖️ Không đủ phiếu hoặc hòa phiếu — không ai bị loại hôm nay.`, cls: "line-sys" });
+    }
+
+    match.picks = {};
+    chosenTargetId = null;
+    choiceLocked = false;
+
+    if (!evaluateVictory()) {
+      match.day++;
+      match.stage = "NIGHT";
+      pushLog({ text: `🌙 Màn đêm buông xuống — Đêm ${match.day}`, cls: "line-sys" });
+    }
+
+    broadcastToGuests({ kind: "MATCH_SYNC", match });
+    paintMatch();
+  }
+
+  function evaluateVictory() {
+    const alive = match.players.filter(p => p.alive);
+    const wolves = alive.filter(p => p.role.team === "wolf").length;
+    const villagersSide = alive.length - wolves;
+
+    if (wolves === 0) {
+      match.stage = "OVER";
+      pushLog({ text: `🎉 PHE DÂN LÀNG CHIẾN THẮNG!`, cls: "line-safe" });
+      return true;
+    }
+    if (wolves >= villagersSide) {
+      match.stage = "OVER";
+      pushLog({ text: `🐺 PHE MA SÓI CHIẾN THẮNG!`, cls: "line-danger" });
+      return true;
+    }
+    return false;
+  }
+
+  function paintMatch() {
+    if (!match) return;
+    const dayMode = match.stage === "VOTE" || match.stage === "OVER";
+    document.body.classList.toggle("day-theme", dayMode);
+
+    const stageName = {
+      NIGHT: `🌙 Đêm ${match.day}`,
+      VOTE: `☀️ Ngày ${match.day} — Bỏ phiếu`,
+      OVER: `🏁 Kết thúc`
+    }[match.stage] || "";
+
+    document.getElementById("uiPhaseLabel").textContent = stageName;
+    document.getElementById("boardHeading").textContent = `Phòng ${activeRoom} · ${stageName}`;
+    document.getElementById("btnAdvance").style.display = amHost && match.stage !== "OVER" ? "inline-block" : "none";
+
+    const me = match.players.find(p => p.uid === clientUid);
+    document.getElementById("myRoleBadge").textContent = me ? `Vai trò: ${me.role.name}` : "Khán giả";
+
+    const interactive = !!(me && me.alive && match.stage !== "OVER" && !choiceLocked);
+    const hint = document.getElementById("actionHint");
+    const lockBtn = document.getElementById("btnLockChoice");
+
+    if (!me || !me.alive || match.stage === "OVER") {
+      hint.textContent = match.stage === "OVER" ? "Ván đấu đã kết thúc." : "Bạn đã bị loại, đang theo dõi ván đấu.";
+      lockBtn.style.display = "none";
+    } else if (choiceLocked) {
+      hint.textContent = "✅ Bạn đã chốt lựa chọn. Chờ chủ phòng chuyển giai đoạn.";
+      lockBtn.style.display = "none";
+    } else if (match.stage === "NIGHT") {
+      hint.textContent = `Đêm (${me.role.name}): ${me.role.desc} — Chọn 1 người chơi.`;
+      lockBtn.style.display = "inline-block";
+      lockBtn.disabled = !chosenTargetId;
+    } else {
+      hint.textContent = "Chọn 1 người chơi để bỏ phiếu treo cổ.";
+      lockBtn.style.display = "inline-block";
+      lockBtn.disabled = !chosenTargetId;
+    }
+
+    document.getElementById("playersBoard").innerHTML = match.players.map(p => {
+      const canPick = interactive && p.alive && p.uid !== clientUid;
+      const sameWolfTeam = me && me.role.team === "wolf" && p.role.team === "wolf";
+      const revealRole = p.uid === clientUid || sameWolfTeam || !p.alive || match.stage === "OVER";
+      const roleClass = revealRole ? p.role.team : "";
+      return `<div class="player-tile ${p.alive ? "" : "eliminated"} ${canPick ? "pickable" : ""} ${chosenTargetId === p.uid ? "picked" : ""}"
+        ${canPick ? `onclick="selectTarget('${p.uid}')"` : ""}>
+        <span class="seat-num">#${p.seatNo}</span>
+        ${p.votes > 0 ? `<span class="vote-tag">${p.votes} phiếu</span>` : ""}
+        <div style="display:flex;justify-content:center;">${renderAvatarHtml(p.wardrobe, 50)}</div>
+        <div class="pt-name">${escapeText(p.name)}${p.uid === clientUid ? " (Bạn)" : ""}</div>
+        <div class="pt-title">${escapeText(p.title || "")}</div>
+        <div class="pt-role ${roleClass}">${revealRole ? p.role.name : (p.alive ? "Ẩn vai trò" : "Đã loại")}</div>
+      </div>`;
+    }).join("");
+
+    const dmSel = document.getElementById("dmTarget");
+    const keepVal = dmSel.value;
+    dmSel.innerHTML = `<option value="ALL">Kênh chung</option>` + match.players
+      .filter(p => p.uid !== clientUid)
+      .map(p => `<option value="${p.uid}">Riêng tới ${escapeText(p.name)}</option>`).join("");
+    if ([...dmSel.options].some(o => o.value === keepVal)) dmSel.value = keepVal;
+
+    const visibleLogs = match.logs.filter(l => {
+      if (l.onlyUid && l.onlyUid !== clientUid) return false;
+      if (l.wolfOnly && (!me || me.role.team !== "wolf")) return false;
+      if (l.dmBetween && !l.dmBetween.includes(clientUid)) return false;
+      return true;
+    });
+
+    const logBox = document.getElementById("chatLog");
+    logBox.innerHTML = visibleLogs.map(l => `<div class="chat-line ${l.cls || ""}">${escapeText(l.text)}</div>`).join("");
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  function selectTarget(uid) {
+    chosenTargetId = uid;
+    playTone(480, 0.05);
+    paintMatch();
+  }
+
+  function lockChoice() {
+    if (!chosenTargetId || !match) return;
+    choiceLocked = true;
+    playTone(640, 0.09);
+    if (amHost) {
+      match.picks[clientUid] = chosenTargetId;
+      broadcastToGuests({ kind: "MATCH_SYNC", match });
+      paintMatch();
+    } else if (hostConn && hostConn.open) {
+      hostConn.send({ kind: "ACTION_SUBMIT", actor: clientUid, target: chosenTargetId });
+      paintMatch();
+    }
+  }
+
+  function quickSay(text) {
+    document.getElementById("chatText").value = text;
+    dispatchChat();
+  }
+
+  function dispatchChat() {
+    const inp = document.getElementById("chatText");
+    const msg = inp.value.trim();
+    if (!msg || !match) return;
+    inp.value = "";
+
+    const me = match.players.find(p => p.uid === clientUid);
+    const sender = me ? me.name : "Khách";
+    const targetUid = document.getElementById("dmTarget").value;
+
+    let entry = { text: `[${sender}]: ${msg}`, cls: "" };
+    if (targetUid !== "ALL") {
+      const target = match.players.find(p => p.uid === targetUid);
+      entry = {
+        text: `🔒 [${sender} → ${target ? target.name : targetUid}]: ${msg}`,
+        cls: "line-dm",
+        dmBetween: [clientUid, targetUid]
+      };
+    } else if (match.stage === "NIGHT" && me && me.role.team === "wolf") {
+      entry = {
+        text: `🐺 [Bầy Sói · ${sender}]: ${msg}`,
+        cls: "line-wolf",
+        wolfOnly: true
+      };
+    }
+
+    if (amHost) {
+      pushLog(entry);
+      paintMatch();
+      broadcastToGuests({ kind: "MATCH_SYNC", match });
+    } else if (hostConn && hostConn.open) {
+      hostConn.send({ kind: "CHAT_SUBMIT", entry });
+    }
+  }
+
+  function escapeText(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+
+  updateAvatarPreview();
+  renderRoleList("ALL");
+  resetSeats(true);
+  paintSeats();
+</script>
+</body>
+</html>
