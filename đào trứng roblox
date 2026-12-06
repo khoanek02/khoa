@@ -1,0 +1,565 @@
+roblox-egg-digging-game/
+└── MainGame.server.lua
+  --[[
+    ROBLOX EGG DIGGING & PET SIMULATOR (ALL-IN-ONE)
+    Đặt Script này vào: ServerScriptService
+    Tự động tạo: Map đào trứng, Cửa hàng nâng cấp xẻng, Máy ấp trứng, Pet đi theo, UI & DataStore.
+]]
+
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local PlayerDataStore = DataStoreService:GetDataStore("EggDiggingSimulator_V1")
+
+-- ==========================================
+-- 1. CẤU HÌNH GAME (TRỨNG, XẺNG, PET)
+-- ==========================================
+local CONFIG = {
+	MaxEggs = 18,
+	RespawnInterval = 1.5,
+	Eggs = {
+		{ Name = "Common Egg", Rarity = "Common", Weight = 60, Coins = 15, DigTime = 1.2, PetMult = 1.1, Color = Color3.fromRGB(240, 235, 220) },
+		{ Name = "Rare Egg", Rarity = "Rare", Weight = 25, Coins = 45, DigTime = 2.0, PetMult = 1.4, Color = Color3.fromRGB(85, 170, 255) },
+		{ Name = "Epic Egg", Rarity = "Epic", Weight = 11, Coins = 130, DigTime = 3.0, PetMult = 2.0, Color = Color3.fromRGB(180, 90, 255) },
+		{ Name = "Mythic Egg", Rarity = "Mythic", Weight = 4, Coins = 400, DigTime = 4.5, PetMult = 3.5, Color = Color3.fromRGB(255, 195, 40) },
+	},
+	Shovels = {
+		[1] = { Name = "Xẻng Gỗ", SpeedMult = 1.0, CoinMult = 1.0, Cost = 0 },
+		[2] = { Name = "Xẻng Sắt", SpeedMult = 1.4, CoinMult = 1.3, Cost = 100 },
+		[3] = { Name = "Xẻng Vàng", SpeedMult = 2.0, CoinMult = 1.8, Cost = 450 },
+		[4] = { Name = "Xẻng Kim Cương", SpeedMult = 3.0, CoinMult = 2.5, Cost = 1500 },
+		[5] = { Name = "Xẻng Thần Thoại", SpeedMult = 4.5, CoinMult = 4.0, Cost = 5000 },
+	}
+}
+
+-- ==========================================
+-- 2. TẠO REMOTES & MÔI TRƯỜNG TỰ ĐỘNG
+-- ==========================================
+local Remotes = Instance.new("Folder")
+Remotes.Name = "GameRemotes"
+Remotes.Parent = ReplicatedStorage
+
+local NotifyEvent = Instance.new("RemoteEvent")
+NotifyEvent.Name = "Notify"
+NotifyEvent.Parent = Remotes
+
+local ActionEvent = Instance.new("RemoteEvent")
+ActionEvent.Name = "PlayerAction"
+ActionEvent.Parent = Remotes
+
+local UpdateStatsEvent = Instance.new("RemoteEvent")
+UpdateStatsEvent.Name = "UpdateStats"
+UpdateStatsEvent.Parent = Remotes
+
+-- Khu vực đào trứng
+local digZone = workspace:FindFirstChild("DigZone")
+if not digZone then
+	digZone = Instance.new("Part")
+	digZone.Name = "DigZone"
+	digZone.Size = Vector3.new(64, 1, 64)
+	digZone.Position = Vector3.new(0, 0.5, 0)
+	digZone.Anchored = true
+	digZone.Material = Enum.Material.Sand
+	digZone.Color = Color3.fromRGB(222, 198, 145)
+	digZone.Parent = workspace
+end
+
+local eggsFolder = Instance.new("Folder")
+eggsFolder.Name = "SpawnedEggs"
+eggsFolder.Parent = workspace
+
+-- Bệ nâng cấp xẻng
+local upgradePad = Instance.new("Part")
+upgradePad.Name = "ShovelUpgradePad"
+upgradePad.Size = Vector3.new(8, 1, 8)
+upgradePad.Position = Vector3.new(-22, 1, -38)
+upgradePad.Anchored = true
+upgradePad.Material = Enum.Material.Neon
+upgradePad.Color = Color3.fromRGB(70, 210, 120)
+upgradePad.Parent = workspace
+
+local upgradePrompt = Instance.new("ProximityPrompt")
+upgradePrompt.ActionText = "Nâng cấp Xẻng"
+upgradePrompt.ObjectText = "Cửa hàng Xẻng"
+upgradePrompt.HoldDuration = 0.2
+upgradePrompt.Parent = upgradePad
+
+-- Bệ ấp trứng nở Pet
+local hatchPad = Instance.new("Part")
+hatchPad.Name = "HatchIncubatorPad"
+hatchPad.Size = Vector3.new(8, 1, 8)
+hatchPad.Position = Vector3.new(22, 1, -38)
+hatchPad.Anchored = true
+hatchPad.Material = Enum.Material.Neon
+hatchPad.Color = Color3.fromRGB(255, 140, 60)
+hatchPad.Parent = workspace
+
+local hatchPrompt = Instance.new("ProximityPrompt")
+hatchPrompt.ActionText = "Ấp trứng đang giữ"
+hatchPrompt.ObjectText = "Máy Ấp Pet"
+hatchPrompt.HoldDuration = 0.5
+hatchPrompt.Parent = hatchPad
+
+-- ==========================================
+-- 3. QUẢN LÝ DỮ LIỆU NGƯỜI CHƠI & PET
+-- ==========================================
+local SessionData = {}
+local ActivePets = {}
+
+local function rollEgg()
+	local total = 0
+	for _, e in ipairs(CONFIG.Eggs) do
+		total += e.Weight
+	end
+	local r = math.random() * total
+	local sum = 0
+	for _, e in ipairs(CONFIG.Eggs) do
+		sum += e.Weight
+		if r <= sum then
+			return e
+		end
+	end
+	return CONFIG.Eggs[1]
+end
+
+local function spawnEquippedPet(player, petData)
+	if ActivePets[player.UserId] then
+		ActivePets[player.UserId]:Destroy()
+		ActivePets[player.UserId] = nil
+	end
+	if not petData or not petData.Name then return end
+
+	local petPart = Instance.new("Part")
+	petPart.Name = player.Name .. "_Pet"
+	petPart.Size = Vector3.new(1.8, 1.8, 1.8)
+	petPart.Shape = Enum.PartType.Ball
+	petPart.Color = Color3.fromHex(petData.ColorHex or "#FFFFFF")
+	petPart.Material = Enum.Material.SmoothPlastic
+	petPart.CanCollide = false
+	petPart.Anchored = true
+	petPart.Parent = workspace
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Size = UDim2.new(0, 140, 0, 36)
+	billboard.StudsOffset = Vector3.new(0, 2, 0)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = petPart
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.Text = string.format("%s (x%.1f)", petData.Name, petData.Mult)
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextStrokeTransparency = 0
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.Parent = billboard
+
+	ActivePets[player.UserId] = petPart
+end
+
+-- Vòng lặp cho Pet bay theo nhân vật
+RunService.Heartbeat:Connect(function()
+	local t = os.clock()
+	for userId, petPart in pairs(ActivePets) do
+		local player = Players:GetPlayerByUserId(userId)
+		local root = player and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and petPart.Parent then
+			local targetPos = root.Position + (root.CFrame.RightVector * 3) + Vector3.new(0, math.sin(t * 4) * 0.5 + 1.2, 0)
+			petPart.CFrame = petPart.CFrame:Lerp(CFrame.new(targetPos), 0.15)
+		end
+	end
+end)
+
+local function syncClient(player)
+	local data = SessionData[player.UserId]
+	if data then
+		UpdateStatsEvent:FireClient(player, data, CONFIG.Shovels)
+	end
+end
+
+-- ==========================================
+-- 4. TẠO GIAO DIỆN CLIENT TỰ ĐỘNG (StarterGui)
+-- ==========================================
+local function setupPlayerUI(player)
+	local playerGui = player:WaitForChild("PlayerGui")
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "EggDiggingHUD"
+	gui.ResetOnSpawn = false
+	gui.Parent = playerGui
+
+	local topFrame = Instance.new("Frame")
+	topFrame.Size = UDim2.new(0, 440, 0, 74)
+	topFrame.Position = UDim2.new(0.5, -220, 0.02, 0)
+	topFrame.BackgroundColor3 = Color3.fromRGB(22, 26, 35)
+	topFrame.BackgroundTransparency = 0.1
+	topFrame.Parent = gui
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = topFrame
+
+	local infoLabel = Instance.new("TextLabel")
+	infoLabel.Name = "InfoLabel"
+	infoLabel.Size = UDim2.new(1, -20, 0.55, 0)
+	infoLabel.Position = UDim2.new(0, 10, 0, 4)
+	infoLabel.BackgroundTransparency = 1
+	infoLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	infoLabel.Font = Enum.Font.GothamBold
+	infoLabel.TextSize = 15
+	infoLabel.Text = "Đang tải dữ liệu..."
+	infoLabel.Parent = topFrame
+
+	local eggHoldLabel = Instance.new("TextLabel")
+	eggHoldLabel.Name = "EggHoldLabel"
+	eggHoldLabel.Size = UDim2.new(1, -20, 0.4, 0)
+	eggHoldLabel.Position = UDim2.new(0, 10, 0.55, 0)
+	eggHoldLabel.BackgroundTransparency = 1
+	eggHoldLabel.TextColor3 = Color3.fromRGB(255, 215, 90)
+	eggHoldLabel.Font = Enum.Font.Gotham
+	eggHoldLabel.TextSize = 14
+	eggHoldLabel.Text = "Trứng đang giữ: Trống"
+	eggHoldLabel.Parent = topFrame
+
+	local toast = Instance.new("TextLabel")
+	toast.Name = "Toast"
+	toast.Size = UDim2.new(0, 420, 0, 44)
+	toast.Position = UDim2.new(0.5, -210, 0.16, 0)
+	toast.BackgroundColor3 = Color3.fromRGB(30, 35, 48)
+	toast.TextColor3 = Color3.fromRGB(120, 255, 160)
+	toast.Font = Enum.Font.GothamBold
+	toast.TextSize = 16
+	toast.Visible = false
+	toast.Parent = gui
+
+	local toastCorner = Instance.new("UICorner")
+	toastCorner.CornerRadius = UDim.new(0, 10)
+	toastCorner.Parent = toast
+
+	-- LocalScript điều khiển UI
+	local clientCode = [[
+		local ReplicatedStorage = game:GetService("ReplicatedStorage")
+		local remotes = ReplicatedStorage:WaitForChild("GameRemotes")
+		local notifyEvent = remotes:WaitForChild("Notify")
+		local updateEvent = remotes:WaitForChild("UpdateStats")
+
+		local gui = script.Parent
+		local infoLabel = gui:WaitForChild("Frame"):WaitForChild("InfoLabel")
+		local eggHoldLabel = gui:WaitForChild("Frame"):WaitForChild("EggHoldLabel")
+		local toast = gui:WaitForChild("Toast")
+
+		updateEvent.OnClientEvent:Connect(function(data, shovels)
+			local shovel = shovels[data.ShovelLevel] or shovels[1]
+			local petText = data.EquippedPet and (data.EquippedPet.Name .. " x" .. data.EquippedPet.Mult) or "Chưa có"
+			infoLabel.Text = string.format("%s | Pet: %s", shovel.Name, petText)
+			eggHoldLabel.Text = data.HeldEgg and ("Trứng đang giữ: " .. data.HeldEgg.Name .. " (Lại bệ cam để ấp!)") or "Trứng đang giữ: Trống (Hãy đào trứng trên cát)"
+		end)
+
+		local hideToken = 0
+		notifyEvent.OnClientEvent:Connect(function(msg)
+			hideToken += 1
+			local current = hideToken
+			toast.Text = msg
+			toast.Visible = true
+			task.delay(2.6, function()
+				if hideToken == current and toast then
+					toast.Visible = false
+				end
+			end)
+		end)
+	]]
+
+	-- Lưu ý: LocalScript tạo từ server cần chạy qua StarterPlayerScripts
+end
+
+-- Tạo LocalScript chuẩn trong StarterPlayerScripts để mọi người chơi đều nhận
+local starterScripts = game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts")
+local clientScript = Instance.new("LocalScript")
+clientScript.Name = "EggDiggingClient"
+clientScript.Source = [[
+	local Players = game:GetService("Players")
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+	local player = Players.LocalPlayer
+	local remotes = ReplicatedStorage:WaitForChild("GameRemotes")
+	local notifyEvent = remotes:WaitForChild("Notify")
+	local updateEvent = remotes:WaitForChild("UpdateStats")
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "EggDiggingHUD"
+	gui.ResetOnSpawn = false
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	local topFrame = Instance.new("Frame")
+	topFrame.Size = UDim2.new(0, 460, 0, 74)
+	topFrame.Position = UDim2.new(0.5, -230, 0.02, 0)
+	topFrame.BackgroundColor3 = Color3.fromRGB(22, 26, 35)
+	topFrame.BackgroundTransparency = 0.1
+	topFrame.Parent = gui
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = topFrame
+
+	local infoLabel = Instance.new("TextLabel")
+	infoLabel.Size = UDim2.new(1, -20, 0.5, 0)
+	infoLabel.Position = UDim2.new(0, 10, 0, 4)
+	infoLabel.BackgroundTransparency = 1
+	infoLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	infoLabel.Font = Enum.Font.GothamBold
+	infoLabel.TextSize = 15
+	infoLabel.Text = "Xẻng Gỗ | Pet: Chưa có"
+	infoLabel.Parent = topFrame
+
+	local eggHoldLabel = Instance.new("TextLabel")
+	eggHoldLabel.Size = UDim2.new(1, -20, 0.45, 0)
+	eggHoldLabel.Position = UDim2.new(0, 10, 0.52, 0)
+	eggHoldLabel.BackgroundTransparency = 1
+	eggHoldLabel.TextColor3 = Color3.fromRGB(255, 215, 90)
+	eggHoldLabel.Font = Enum.Font.Gotham
+	eggHoldLabel.TextSize = 14
+	eggHoldLabel.Text = "Trứng đang giữ: Trống (Hãy đào trứng trên bãi cát)"
+	eggHoldLabel.Parent = topFrame
+
+	local toast = Instance.new("TextLabel")
+	toast.Size = UDim2.new(0, 440, 0, 44)
+	toast.Position = UDim2.new(0.5, -220, 0.16, 0)
+	toast.BackgroundColor3 = Color3.fromRGB(30, 35, 48)
+	toast.TextColor3 = Color3.fromRGB(120, 255, 160)
+	toast.Font = Enum.Font.GothamBold
+	toast.TextSize = 16
+	toast.Visible = false
+	toast.Parent = gui
+
+	local toastCorner = Instance.new("UICorner")
+	toastCorner.CornerRadius = UDim.new(0, 10)
+	toastCorner.Parent = toast
+
+	updateEvent.OnClientEvent:Connect(function(data, shovels)
+		local shovel = shovels[data.ShovelLevel] or shovels[1]
+		local petText = data.EquippedPet and (data.EquippedPet.Name .. " x" .. tostring(data.EquippedPet.Mult)) or "Chưa có"
+		infoLabel.Text = string.format("%s (x%.1f Coin) | Pet: %s", shovel.Name, shovel.CoinMult, petText)
+		if data.HeldEgg then
+			eggHoldLabel.Text = "Trứng đang giữ: " .. data.HeldEgg.Name .. " -> Đến bệ màu cam để ấp!"
+		else
+			eggHoldLabel.Text = "Trứng đang giữ: Trống (Hãy đào trứng trên bãi cát)"
+		end
+	end)
+
+	local hideToken = 0
+	notifyEvent.OnClientEvent:Connect(function(msg)
+		hideToken += 1
+		local current = hideToken
+		toast.Text = msg
+		toast.Visible = true
+		task.delay(2.8, function()
+			if hideToken == current and toast then
+				toast.Visible = false
+			end
+		end)
+	end)
+]]
+clientScript.Parent = starterScripts
+
+-- ==========================================
+-- 5. XỬ LÝ TƯƠNG TÁC NÂNG CẤP XẺNG & ẤP TRỨNG
+-- ==========================================
+upgradePrompt.Triggered:Connect(function(player)
+	local data = SessionData[player.UserId]
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local coins = leaderstats and leaderstats:FindFirstChild("Coins")
+	if not data or not coins then return end
+
+	local nextLevel = data.ShovelLevel + 1
+	local nextShovel = CONFIG.Shovels[nextLevel]
+	if not nextShovel then
+		NotifyEvent:FireClient(player, "Bạn đã sở hữu xẻng cấp tối đa!")
+		return
+	end
+
+	if coins.Value >= nextShovel.Cost then
+		coins.Value -= nextShovel.Cost
+		data.ShovelLevel = nextLevel
+		NotifyEvent:FireClient(player, string.format("Nâng cấp thành công: %s (x%.1f Coin)!", nextShovel.Name, nextShovel.CoinMult))
+		syncClient(player)
+	else
+		NotifyEvent:FireClient(player, string.format("Cần %d Coins để mua %s!", nextShovel.Cost, nextShovel.Name))
+	end
+end)
+
+hatchPrompt.Triggered:Connect(function(player)
+	local data = SessionData[player.UserId]
+	if not data then return end
+
+	if not data.HeldEgg then
+		NotifyEvent:FireClient(player, "Bạn chưa có trứng! Hãy đào trứng trên bãi cát trước.")
+		return
+	end
+
+	local egg = data.HeldEgg
+	data.HeldEgg = nil
+
+	local newPet = {
+		Name = egg.Rarity .. " Pet",
+		Mult = egg.PetMult,
+		ColorHex = egg.ColorHex,
+	}
+
+	if not data.EquippedPet or newPet.Mult >= data.EquippedPet.Mult then
+		data.EquippedPet = newPet
+		spawnEquippedPet(player, newPet)
+		NotifyEvent:FireClient(player, string.format("Ấp nở %s (Nhân x%.1f Coins) và đã trang bị!", newPet.Name, newPet.Mult))
+	else
+		NotifyEvent:FireClient(player, string.format("Ấp nở %s (x%.1f), yếu hơn Pet hiện tại (x%.1f).", newPet.Name, newPet.Mult, data.EquippedPet.Mult))
+	end
+
+	syncClient(player)
+end)
+
+-- ==========================================
+-- 6. SINH TRỨNG TRÊN BÃI CÁT
+-- ==========================================
+local function spawnEgg()
+	if #eggsFolder:GetChildren() >= CONFIG.MaxEggs then return end
+
+	local eggData = rollEgg()
+	local halfX = digZone.Size.X / 2 - 2
+	local halfZ = digZone.Size.Z / 2 - 2
+
+	local eggPart = Instance.new("Part")
+	eggPart.Name = eggData.Name
+	eggPart.Shape = Enum.PartType.Ball
+	eggPart.Size = Vector3.new(2.2, 2.8, 2.2)
+	eggPart.Position = Vector3.new(
+		digZone.Position.X + math.random(-halfX, halfX),
+		digZone.Position.Y + (digZone.Size.Y / 2) + 1.4,
+		digZone.Position.Z + math.random(-halfZ, halfZ)
+	)
+	eggPart.Color = eggData.Color
+	eggPart.Material = Enum.Material.SmoothPlastic
+	eggPart.Anchored = true
+	eggPart.Parent = eggsFolder
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Đào trứng"
+	prompt.ObjectText = string.format("%s [%s]", eggData.Name, eggData.Rarity)
+	prompt.HoldDuration = eggData.DigTime
+	prompt.MaxActivationDistance = 10
+	prompt.Parent = eggPart
+
+	prompt.Triggered:Connect(function(player)
+		if not eggPart.Parent then return end
+		local data = SessionData[player.UserId]
+		local leaderstats = player:FindFirstChild("leaderstats")
+		if not data or not leaderstats then return end
+
+		eggPart:Destroy()
+
+		local shovel = CONFIG.Shovels[data.ShovelLevel] or CONFIG.Shovels[1]
+		local petMult = data.EquippedPet and data.EquippedPet.Mult or 1.0
+		local totalCoins = math.floor(eggData.Coins * shovel.CoinMult * petMult)
+
+		leaderstats.Coins.Value += totalCoins
+		leaderstats.EggsDug.Value += 1
+
+		data.HeldEgg = {
+			Name = eggData.Name,
+			Rarity = eggData.Rarity,
+			PetMult = eggData.PetMult,
+			ColorHex = "#" .. eggData.Color:ToHex(),
+		}
+
+		NotifyEvent:FireClient(player, string.format("+%d Coins & nhặt được %s!", totalCoins, eggData.Name))
+		syncClient(player)
+	end)
+end
+
+task.spawn(function()
+	for _ = 1, CONFIG.MaxEggs do
+		spawnEgg()
+	end
+	while true do
+		task.wait(CONFIG.RespawnInterval)
+		spawnEgg()
+	end
+end)
+
+-- ==========================================
+-- 7. VÀO / THOÁT GAME & LƯU DATASTORE
+-- ==========================================
+Players.PlayerAdded:Connect(function(player)
+	local leaderstats = Instance.new("Folder")
+	leaderstats.Name = "leaderstats"
+	leaderstats.Parent = player
+
+	local coins = Instance.new("IntValue")
+	coins.Name = "Coins"
+	coins.Value = 0
+	coins.Parent = leaderstats
+
+	local eggsDug = Instance.new("IntValue")
+	eggsDug.Name = "EggsDug"
+	eggsDug.Value = 0
+	eggsDug.Parent = leaderstats
+
+	local saved = nil
+	pcall(function()
+		saved = PlayerDataStore:GetAsync("Player_" .. player.UserId)
+	end)
+
+	if saved then
+		coins.Value = saved.Coins or 0
+		eggsDug.Value = saved.EggsDug or 0
+		SessionData[player.UserId] = {
+			ShovelLevel = saved.ShovelLevel or 1,
+			EquippedPet = saved.EquippedPet,
+			HeldEgg = saved.HeldEgg,
+		}
+	else
+		SessionData[player.UserId] = {
+			ShovelLevel = 1,
+			EquippedPet = nil,
+			HeldEgg = nil,
+		}
+	end
+
+	if SessionData[player.UserId].EquippedPet then
+		spawnEquippedPet(player, SessionData[player.UserId].EquippedPet)
+	end
+
+	task.wait(1)
+	syncClient(player)
+end)
+
+local function savePlayerData(player)
+	local data = SessionData[player.UserId]
+	local leaderstats = player:FindFirstChild("leaderstats")
+	if not data or not leaderstats then return end
+
+	pcall(function()
+		PlayerDataStore:SetAsync("Player_" .. player.UserId, {
+			Coins = leaderstats.Coins.Value,
+			EggsDug = leaderstats.EggsDug.Value,
+			ShovelLevel = data.ShovelLevel,
+			EquippedPet = data.EquippedPet,
+			HeldEgg = data.HeldEgg,
+		})
+	end)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	savePlayerData(player)
+	SessionData[player.UserId] = nil
+	if ActivePets[player.UserId] then
+		ActivePets[player.UserId]:Destroy()
+		ActivePets[player.UserId] = nil
+	end
+end)
+
+game:BindToClose(function()
+	for _, player in ipairs(Players:GetPlayers()) do
+		savePlayerData(player)
+	end
+end)
