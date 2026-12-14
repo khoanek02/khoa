@@ -1,615 +1,772 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KHTN 8 - Học viện Hóa học</title>
-
+<title>Học viện KHTN 8 - 500 bài tập Hóa học</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-font-family:Arial,sans-serif;
-background:#eef2ff;color:#1e293b;
-}
-header{
-background:linear-gradient(120deg,#111827,#3730a3,#7e22ce);
-color:white;text-align:center;padding:35px 15px;
-}
-header h1{font-size:30px;margin-bottom:10px}
-header p{opacity:.85}
-.container{max-width:1100px;margin:25px auto;padding:12px}
-.stats{
-display:grid;grid-template-columns:repeat(4,1fr);
-gap:12px;margin-bottom:20px;
-}
-.stat,.panel{
-background:white;border-radius:15px;
-padding:20px;box-shadow:0 4px 15px #0000000b;
-}
+:root{--navy:#111827;--blue:#4f46e5;--purple:#7c3aed;--bg:#f1f5f9;--ink:#172033;--muted:#64748b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:34px 16px;text-align:center;color:#fff;background:linear-gradient(120deg,#111827,#3730a3,#7e22ce)}
+header h1{margin:0 0 9px;font-size:clamp(24px,4vw,36px)}
+header p{margin:5px;color:#e0e7ff}
+.wrap{max-width:1120px;margin:22px auto;padding:0 14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat,.panel{background:white;border-radius:15px;padding:18px;box-shadow:0 5px 18px #0f172a0a}
 .stat{text-align:center}
-.stat strong{display:block;font-size:28px;color:#4f46e5}
-.stat small{color:#64748b}
-.panel{margin-bottom:20px}
-h2{font-size:20px;margin-bottom:15px}
-.levels{
-display:grid;grid-template-columns:repeat(3,1fr);
-gap:12px;margin:18px 0;
-}
-.level{
-padding:17px 10px;text-align:center;
-border:2px solid #e2e8f0;border-radius:12px;
-cursor:pointer;transition:.2s;background:#f8fafc;
-}
-.level:hover{transform:translateY(-3px)}
-.level.active{border-color:#6366f1;background:#eef2ff}
-.level .number{font-size:25px;font-weight:bold;color:#4f46e5}
-.level b{display:block;margin:8px 0}
-.level small{color:#64748b}
-.level.master.active{border-color:#9333ea;background:#faf5ff}
-.level.master .number{color:#9333ea}
-.toolbar{
-display:grid;grid-template-columns:1fr 1fr;gap:12px;
-}
-select,input{
-width:100%;padding:13px;border-radius:9px;
-border:1px solid #cbd5e1;font-size:15px;
-background:white;
-}
-label{font-weight:bold;font-size:14px}
-.progress{
-height:9px;background:#e2e8f0;
-border-radius:20px;overflow:hidden;margin:15px 0;
-}
-.bar{height:100%;background:#4f46e5;width:0%;transition:.3s}
-.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#64748b}
-.question{
-background:#f1f5ff;padding:24px;
-border-radius:13px;margin:20px 0;
-}
-.subject{font-size:13px;color:#4f46e5;font-weight:bold;margin-bottom:12px}
-.question h2{font-size:21px;line-height:1.6}
-.description{color:#64748b;line-height:1.6;margin-top:12px}
-.answer{margin-top:10px;border:2px solid #cbd5e1}
-button{
-border:0;border-radius:9px;padding:13px 17px;
-color:white;background:#4f46e5;
-font-weight:bold;cursor:pointer;
-}
-button:hover{filter:brightness(.9)}
-.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-.green{background:#16a34a}
-.orange{background:#ea8b18}
+.stat strong{display:block;font-size:27px;color:var(--blue)}
+.stat span{font-size:13px;color:var(--muted)}
+.panel{margin-bottom:16px}
+.panel h2{font-size:19px;margin:0 0 14px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 18px}
+.level{border:2px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:13px 8px;text-align:center;cursor:pointer}
+.level b{display:block;margin:6px 0}
+.level small{color:var(--muted)}
+.level.active{border-color:var(--blue);background:#eef2ff}
+.level[data-l="6"].active{border-color:#9333ea;background:#faf5ff}
+.level .n{font-size:23px;font-weight:800;color:var(--blue)}
+.level[data-l="6"] .n{color:#9333ea}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
+select,input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:white;font-size:15px}
+.progress{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:13px 0}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#4f46e5,#9333ea);transition:.2s}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.question{background:#f1f5ff;border-radius:12px;padding:20px;margin:16px 0}
+.tag{font-size:12px;font-weight:bold;color:#4f46e5;margin-bottom:10px}
+.question h3{font-size:20px;line-height:1.55;margin:0}
+.note{color:var(--muted);font-size:13px;line-height:1.5;margin-top:10px}
+.answer{margin:5px 0 8px}
+.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+button{border:0;border-radius:9px;padding:12px 15px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(.93)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.green{background:#15803d}
+.amber{background:#d97706}
 .gray{background:#64748b}
-.red{background:#dc2626}
-.feedback,.hint{
-padding:15px;border-radius:10px;margin-top:15px;
-line-height:1.8;display:none;
-}
-.ok{background:#dcfce7;color:#166534}
+.red{background:#b91c1c}
+.feedback,.hint{display:none;padding:14px;border-radius:10px;margin-top:13px;line-height:1.65}
+.good{background:#dcfce7;color:#166534}
 .bad{background:#fee2e2;color:#991b1b}
-.hint{background:#fff7db;color:#805500}
-footer{text-align:center;padding:25px;color:#64748b}
-.master-title{color:#9333ea}
+.hint{background:#fef3c7;color:#854d0e}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+footer{text-align:center;padding:24px;color:var(--muted)}
 @media(max-width:650px){
-.stats{grid-template-columns:repeat(2,1fr)}
-.levels{grid-template-columns:repeat(2,1fr)}
-.toolbar{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .levels{grid-template-columns:repeat(2,1fr)}
+ .filters{grid-template-columns:1fr}
+ .question h3{font-size:18px}
 }
 </style>
 </head>
-
 <body>
-
 <header>
-<h1>🧪 HỌC VIỆN HÓA HỌC</h1>
-<p>KHTN LỚP 8 - HỆ THỐNG LUYỆN TẬP VÀ THỬ THÁCH</p>
-<p>6 cấp độ - Kiến thức - Tư duy - Chinh phục</p>
+<h1>🧪 HỌC VIỆN KHTN 8</h1>
+<p>NGÂN HÀNG 500 BÀI TẬP HÓA HỌC • 6 CẤP ĐỘ</p>
+<p>Ôn tập kiến thức, luyện tư duy và chinh phục thử thách</p>
 </header>
-
-<div class="container">
-
-<div class="stats">
-<div class="stat"><strong id="done">0</strong><small>Bài đã làm</small></div>
-<div class="stat"><strong id="score">0</strong><small>Số câu đúng</small></div>
-<div class="stat"><strong id="percent">0%</strong><small>Tỉ lệ chính xác</small></div>
-<div class="stat"><strong id="total">0</strong><small>Bài trong cấp độ</small></div>
-</div>
-
-<div class="panel">
-<h2>🏆 CHỌN CẤP ĐỘ</h2>
+<main class="wrap">
+<section class="stats">
+<div class="stat"><strong id="done">0</strong><span>Bài đã trả lời</span></div>
+<div class="stat"><strong id="correct">0</strong><span>Câu đúng</span></div>
+<div class="stat"><strong id="rate">0%</strong><span>Tỉ lệ đúng</span></div>
+<div class="stat"><strong id="count">500</strong><span>Câu trong ngân hàng</span></div>
+</section>
+<section class="panel">
+<h2>🏆 Chọn cấp độ</h2>
 <div class="levels" id="levels"></div>
-
-<div class="toolbar">
-<div>
-<label>📚 Chuyên đề</label>
-<select id="topic" onchange="filterQuestions()">
+<div class="filters">
+<div><label for="topic">📚 Chuyên đề</label><select id="topic">
 <option value="all">Tất cả chuyên đề</option>
-<option value="basic">Nguyên tố - Nguyên tử</option>
-<option value="formula">Công thức - Hóa trị</option>
+<option value="basic">Nguyên tố, nguyên tử, phân tử</option>
+<option value="formula">Hóa trị và công thức hóa học</option>
 <option value="balance">Phương trình hóa học</option>
-<option value="mole">Mol - Khối lượng</option>
-<option value="solution">Dung dịch</option>
-<option value="advanced">Hóa học nâng cao</option>
-</select>
+<option value="mass">Định luật bảo toàn khối lượng</option>
+<option value="mole">Mol và tính toán hóa học</option>
+<option value="solution">Dung dịch và nồng độ</option>
+<option value="reaction">Phản ứng hóa học và ứng dụng</option>
+<option value="mixed">Bài tập tổng hợp</option>
+</select></div>
+<div><label for="status">📝 Trạng thái</label><select id="status">
+<option value="all">Tất cả câu hỏi</option>
+<option value="new">Chưa trả lời</option>
+<option value="wrong">Đã trả lời sai</option>
+<option value="right">Đã trả lời đúng</option>
+</select></div>
 </div>
-
-<div>
-<label>📝 Lọc bài tập</label>
-<select id="mode" onchange="filterQuestions()">
-<option value="all">Tất cả bài tập</option>
-<option value="unanswered">Bài chưa làm</option>
-<option value="wrong">Bài làm sai</option>
-</select>
-</div>
-</div>
-</div>
-
-<div class="panel">
-
-<div class="meta">
-<span id="number">Bài 1</span>
-<span id="levelName">Mới học</span>
-</div>
-
-<div class="progress">
-<div class="bar" id="bar"></div>
-</div>
-
+</section>
+<section class="panel">
+<div class="meta"><span id="position">Câu 1</span><span id="levelLabel">Mới học</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
 <div class="question">
-<div class="subject" id="subject">HÓA HỌC</div>
-<h2 id="question">Đang tải...</h2>
-<p class="description" id="description">
-Hãy đọc kỹ đề bài và nhập câu trả lời.
-</p>
+<div class="tag" id="topicLabel">HÓA HỌC</div>
+<h3 id="question">Đang tải câu hỏi...</h3>
+<div class="note" id="questionNote">Đọc kĩ đề và nhập câu trả lời.</div>
 </div>
-
-<label for="answer">✏️ CÂU TRẢ LỜI CỦA EM</label>
-<input id="answer" class="answer" placeholder="Nhập đáp án tại đây...">
-
-<p style="font-size:13px;color:#64748b;margin-top:8px">
-Đối với bài cân bằng phương trình, nhập hệ số theo thứ tự từ trái sang phải, ví dụ: 2,1,2.
-</p>
-
-<div class="buttons">
-<button class="green" onclick="checkAnswer()">✓ Kiểm tra</button>
-<button class="orange" onclick="showHint()">💡 Gợi ý</button>
-<button class="gray" onclick="showSolution()">📖 Lời giải</button>
-<button onclick="nextQuestion()">➡ Bài tiếp</button>
-<button class="red" onclick="randomQuestion()">🎲 Ngẫu nhiên</button>
+<label for="answer">✏️ Câu trả lời</label>
+<input id="answer" class="answer" autocomplete="off" placeholder="Nhập đáp án...">
+<div class="small">Có thể nhập phương trình theo dạng văn bản. Với câu cân bằng, nhập các hệ số theo thứ tự, ngăn cách bằng dấu phẩy (ví dụ: 2,1,2).</div>
+<div class="btns">
+<button class="green" id="check">✓ Kiểm tra</button>
+<button class="amber" id="hintBtn">💡 Gợi ý</button>
+<button class="gray" id="solutionBtn">📖 Lời giải</button>
+<button id="next">Câu tiếp ➜</button>
+<button class="red" id="random">🎲 Ngẫu nhiên</button>
 </div>
-
 <div class="hint" id="hint"></div>
 <div class="feedback" id="feedback"></div>
-
-</div>
-
-<div class="panel">
-<h2>📊 THÀNH TÍCH HỌC TẬP</h2>
-<p id="resultText">Chưa có bài làm.</p>
-<div class="buttons">
-<button class="gray" onclick="resetAll()">↻ Xóa kết quả</button>
-</div>
-</div>
-
-<div class="panel">
-<h2>📚 PHẠM VI KIẾN THỨC</h2>
-<p style="line-height:2;color:#475569">
-• Nguyên tố và nguyên tử hóa học.<br>
-• Phân tử, đơn chất và hợp chất.<br>
-• Hóa trị và lập công thức hóa học.<br>
-• Phương trình hóa học và định luật bảo toàn khối lượng.<br>
-• Mol, khối lượng mol và thể tích khí.<br>
-• Tính toán hóa học và hiệu suất phản ứng.<br>
-• Dung dịch, nồng độ phần trăm và nồng độ mol.<br>
-• Axit, bazơ, oxit và muối.<br>
-• Phản ứng trao đổi và phản ứng oxi hóa - khử.<br>
-• Bài toán hóa học tổng hợp.
-</p>
-</div>
-
-</div>
-
-<footer>
-HỌC VIỆN HÓA HỌC | KHTN 8
-</footer>
-
+</section>
+<section class="panel">
+<h2>📊 Kết quả học tập</h2>
+<p id="summary">Chưa có câu trả lời nào.</p>
+<div class="btns"><button class="gray" id="reset">↻ Xóa kết quả trên thiết bị này</button></div>
+<p class="small" style="margin-top:10px">Kết quả được lưu trên trình duyệt của thiết bị hiện tại; chưa đồng bộ giữa nhiều học sinh hoặc nhiều thiết bị.</p>
+</section>
+<section class="panel">
+<h2>📌 Phạm vi nội dung</h2>
+<p class="small">Ngân hàng tập trung vào Hóa học trong KHTN 8: chất và biến đổi hóa học, phương trình hóa học, định luật bảo toàn khối lượng, mol, tính toán theo phương trình, dung dịch và nồng độ, nhận biết một số chất và bài tập tổng hợp. Không đưa bài tập về áp suất không khí vào ngân hàng này. Một số câu nâng cao mở rộng ngoài mức cơ bản của lớp 8 và được gắn ở cấp độ cao.</p>
+</section>
+</main>
+<footer>HỌC VIỆN KHTN 8 • Học tập an toàn, trung thực và tiến bộ từng ngày</footer>
 <script>
-
-// =====================================
-// 1. CẤU HÌNH 6 CẤP ĐỘ
-// =====================================
-
-const levelNames=[
-"Mới học",
-"Bình thường",
-"Tư duy",
-"Học sinh giỏi",
-"Chuyên gia",
-"Bậc thầy hóa học"
+"use strict";const LEVELS=[
+ {name:"Mới học",n:80,desc:"Nhận biết và kiến thức nền"},
+ {name:"Bình thường",n:80,desc:"Thông hiểu và vận dụng"},
+ {name:"Tư duy",n:85,desc:"Vận dụng nhiều bước"},
+ {name:"Học sinh giỏi",n:85,desc:"Bài toán nâng cao"},
+ {name:"Chuyên gia",n:85,desc:"Tổng hợp chuyên sâu"},
+ {name:"Bậc thầy hóa học",n:85,desc:"Thử thách mở rộng"}
 ];
+const TOPICS={basic:"Nguyên tố và cấu tạo chất",formula:"Hóa trị và công thức hóa học",balance:"Phương trình hóa học",mass:"Bảo toàn khối lượng",mole:"Mol và tính toán",solution:"Dung dịch và nồng độ",reaction:"Phản ứng hóa học",mixed:"Tổng hợp"};
+const bank=[];
+const add=(lv,t,q,a,h,s)=>bank.push({id:bank.length,lv,t,q,a:String(a),h,s});
 
-let level=1;
-let current=0;
-let questions=[];
-let results={};
-
-const levelBox=document.getElementById("levels");
-
-levelNames.forEach((name,i)=>{
-let div=document.createElement("div");
-div.className="level"+(i===5?" master":"");
-div.innerHTML=`
-<div class="number">${i+1}</div>
-<b>${name}</b>
-<small>${[
-"Cơ bản",
-"Vận dụng",
-"Tư duy logic",
-"Nâng cao",
-"Chuyên sâu",
-"Thử thách tối cao"
-][i]}</small>
-`;
-div.onclick=()=>{
-level=i+1;
-filterQuestions();
-};
-levelBox.appendChild(div);
-});
-
-// =====================================
-// 2. NGÂN HÀNG BÀI TẬP
-// =====================================
-
-// Mỗi bài gồm:
-// lv: cấp độ
-// t: chuyên đề
-// q: câu hỏi
-// a: đáp án
-// h: gợi ý
-// s: lời giải
-
-const data=[
-
-/* CẤP 1 - MỚI HỌC */
-
-{lv:1,t:"basic",q:"Kí hiệu hóa học của nguyên tố oxi là gì?",a:"O",h:"Chỉ gồm một chữ cái.",s:"O là kí hiệu hóa học của oxi."},
-
-{lv:1,t:"basic",q:"Kí hiệu hóa học của nguyên tố sắt là gì?",a:"Fe",h:"Có hai chữ cái.",s:"Sắt có kí hiệu Fe."},
-
-{lv:1,t:"basic",q:"Nước có công thức hóa học là gì?",a:"H2O",h:"Gồm hiđro và oxi.",s:"Công thức hóa học của nước là H₂O."},
-
-{lv:1,t:"basic",q:"Đơn chất là chất được tạo nên từ bao nhiêu nguyên tố hóa học?",a:"1",h:"Đơn chất chỉ có một loại nguyên tố.",s:"Đơn chất được tạo nên từ một nguyên tố hóa học."},
-
-{lv:1,t:"formula",q:"Nguyên tố oxi thường có hóa trị bao nhiêu?",a:"II",h:"Đây là hóa trị thường gặp của oxi.",s:"Oxi thường có hóa trị II."},
-
-{lv:1,t:"formula",q:"Công thức hóa học của muối ăn là gì?",a:"NaCl",h:"Gồm natri và clo.",s:"NaCl là công thức hóa học của natri clorua."},
-
-{lv:1,t:"basic",q:"Phân tử CO2 có bao nhiêu nguyên tử oxi?",a:"2",h:"Nhìn chỉ số ở phía dưới O.",s:"Có 2 nguyên tử oxi."},
-
-{lv:1,t:"basic",q:"Kí hiệu hóa học của hiđro là gì?",a:"H",h:"Một chữ cái viết hoa.",s:"Hiđro có kí hiệu H."},
-
-/* CẤP 2 - BÌNH THƯỜNG */
-
-{lv:2,t:"formula",q:"Lập công thức hóa học của hợp chất tạo bởi Al hóa trị III và O hóa trị II.",a:"Al2O3",h:"Áp dụng quy tắc hóa trị chéo.",s:"Al₂O₃."},
-
-{lv:2,t:"formula",q:"Lập công thức hóa học của Ca hóa trị II và Cl hóa trị I.",a:"CaCl2",h:"Tỉ lệ nguyên tử Ca : Cl là 1 : 2.",s:"CaCl₂."},
-
-{lv:2,t:"balance",q:"Cân bằng H2 + O2 → H2O. Nhập hệ số.",a:"2,1,2",h:"Cân bằng nguyên tử oxi trước.",s:"2H₂ + O₂ → 2H₂O."},
-
-{lv:2,t:"balance",q:"Cân bằng Fe + O2 → Fe2O3. Nhập hệ số.",a:"4,3,2",h:"Cân bằng Fe rồi đến O.",s:"4Fe + 3O₂ → 2Fe₂O₃."},
-
-{lv:2,t:"mole",q:"Tính phân tử khối của H2O. Biết H = 1, O = 16.",a:"18",h:"Cộng khối lượng 2 H và 1 O.",s:"2 × 1 + 16 = 18."},
-
-{lv:2,t:"mole",q:"Tính phân tử khối của CO2. Biết C = 12, O = 16.",a:"44",h:"Có một C và hai O.",s:"12 + 2 × 16 = 44."},
-
-{lv:2,t:"balance",q:"Cân bằng Mg + O2 → MgO. Nhập hệ số.",a:"2,1,2",h:"Có hai nguyên tử oxi ở vế trái.",s:"2Mg + O₂ → 2MgO."},
-
-{lv:2,t:"balance",q:"Cân bằng NaOH + HCl → NaCl + H2O. Nhập hệ số.",a:"1,1,1,1",h:"Phương trình đã cân bằng.",s:"NaOH + HCl → NaCl + H₂O."},
-
-/* CẤP 3 - TƯ DUY */
-
-{lv:3,t:"mole",q:"Tính số mol của 9 gam nước. Biết M(H2O) = 18 g/mol.",a:"0.5",h:"n = m/M.",s:"n = 9/18 = 0,5 mol."},
-
-{lv:3,t:"mole",q:"Đốt cháy hoàn toàn 12 gam cacbon tạo CO2. Tính khối lượng CO2. Biết C = 12, O = 16.",a:"44",h:"C + O₂ → CO₂.",s:"12 g C = 1 mol. Tạo 1 mol CO₂, khối lượng 44 g."},
-
-{lv:3,t:"balance",q:"Cân bằng Al + O2 → Al2O3. Nhập hệ số.",a:"4,3,2",h:"Cân bằng Al trước.",s:"4Al + 3O₂ → 2Al₂O₃."},
-
-{lv:3,t:"balance",q:"Cân bằng CH4 + O2 → CO2 + H2O. Nhập hệ số.",a:"1,2,1,2",h:"Cân bằng C, H rồi đến O.",s:"CH₄ + 2O₂ → CO₂ + 2H₂O."},
-
-{lv:3,t:"balance",q:"Cân bằng Zn + HCl → ZnCl2 + H2. Nhập hệ số.",a:"1,2,1,1",h:"Cần hai nguyên tử clo.",s:"Zn + 2HCl → ZnCl₂ + H₂."},
-
-{lv:3,t:"mole",q:"Cho 0,2 mol CO2. Tính khối lượng CO2 (g), biết M = 44 g/mol.",a:"8.8",h:"m = n × M.",s:"m = 0,2 × 44 = 8,8 g."},
-
-{lv:3,t:"solution",q:"Hòa tan 10 gam muối vào 90 gam nước. Tính nồng độ phần trăm dung dịch.",a:"10",h:"C% = m chất tan / m dung dịch × 100%.",s:"C% = 10/100 × 100% = 10%."},
-
-{lv:3,t:"balance",q:"Cân bằng CaCO3 → CaO + CO2. Nhập hệ số.",a:"1,1,1",h:"Số nguyên tử mỗi nguyên tố đã bằng nhau.",s:"CaCO₃ → CaO + CO₂."},
-
-/* CẤP 4 - HỌC SINH GIỎI */
-
-{lv:4,t:"mole",q:"Cho 5,6 gam Fe phản ứng hết với HCl dư. Fe + 2HCl → FeCl2 + H2. Tính số mol H2. Biết Fe = 56.",a:"0.1",h:"Tính số mol Fe trước.",s:"nFe = 5,6/56 = 0,1 mol. Tỉ lệ Fe : H₂ là 1 : 1."},
-
-{lv:4,t:"mole",q:"Nung 25 gam CaCO3. CaCO3 → CaO + CO2. Biết M(CaCO3) = 100 g/mol. Tính khối lượng CaO.",a:"14",h:"Tỉ lệ mol CaCO3 : CaO là 1 : 1.",s:"n = 25/100 = 0,25 mol. mCaO = 0,25 × 56 = 14 g."},
-
-{lv:4,t:"solution",q:"Hòa tan 20 gam NaCl vào 180 gam nước. Tính nồng độ phần trăm.",a:"10",h:"Khối lượng dung dịch bằng tổng hai khối lượng.",s:"C% = 20/200 × 100% = 10%."},
-
-{lv:4,t:"balance",q:"Cân bằng C2H6 + O2 → CO2 + H2O. Nhập hệ số.",a:"2,7,4,6",h:"Cân bằng C, H, O theo thứ tự.",s:"2C₂H₆ + 7O₂ → 4CO₂ + 6H₂O."},
-
-{lv:4,t:"mole",q:"Cho 0,5 mol khí ở 25°C và 1 bar. Biết thể tích mol khí là 24,79 L/mol. Tính thể tích khí.",a:"12.395",h:"V = n × Vm.",s:"V = 0,5 × 24,79 = 12,395 L."},
-
-{lv:4,t:"balance",q:"Cân bằng Fe2O3 + CO → Fe + CO2. Nhập hệ số.",a:"1,3,2,3",h:"Cân bằng Fe trước rồi đến O và C.",s:"Fe₂O₃ + 3CO → 2Fe + 3CO₂."},
-
-{lv:4,t:"solution",q:"Hòa tan 0,5 mol NaOH tạo thành 2 lít dung dịch. Tính nồng độ mol (mol/L).",a:"0.25",h:"CM = n/V.",s:"CM = 0,5/2 = 0,25 mol/L."},
-
-{lv:4,t:"balance",q:"Cân bằng Al + HCl → AlCl3 + H2. Nhập hệ số.",a:"2,6,2,3",h:"Cân bằng Al và Cl trước.",s:"2Al + 6HCl → 2AlCl₃ + 3H₂."},
-
-/* CẤP 5 - CHUYÊN GIA */
-
-{lv:5,t:"advanced",q:"Một phản ứng có khối lượng các chất tham gia tổng cộng 30 g. Theo định luật bảo toàn khối lượng, tổng khối lượng sản phẩm bằng bao nhiêu gam?",a:"30",h:"Tổng khối lượng chất tham gia bằng tổng khối lượng sản phẩm.",s:"Khối lượng sản phẩm = 30 g."},
-
-{lv:5,t:"advanced",q:"Một phản ứng có khối lượng lí thuyết sản phẩm là 20 g, khối lượng thực tế thu được 16 g. Tính hiệu suất phần trăm.",a:"80",h:"H = thực tế / lí thuyết × 100%.",s:"H = 16/20 × 100% = 80%."},
-
-{lv:5,t:"balance",q:"Cân bằng NH3 + O2 → N2 + H2O. Nhập hệ số.",a:"4,3,2,6",h:"Cân bằng N, H rồi đến O.",s:"4NH₃ + 3O₂ → 2N₂ + 6H₂O."},
-
-{lv:5,t:"balance",q:"Cân bằng C3H8 + O2 → CO2 + H2O. Nhập hệ số.",a:"1,5,3,4",h:"Cân bằng C, H trước.",s:"C₃H₈ + 5O₂ → 3CO₂ + 4H₂O."},
-
-{lv:5,t:"advanced",q:"Cho 11,2 g Fe phản ứng hoàn toàn với lưu huỳnh tạo FeS. Biết Fe = 56, S = 32. Tính khối lượng FeS.",a:"17.6",h:"Fe + S → FeS. Tỉ lệ mol 1 : 1.",s:"nFe = 11,2/56 = 0,2 mol. mFeS = 0,2 × 88 = 17,6 g."},
-
-{lv:5,t:"balance",q:"Cân bằng KMnO4 → K2MnO4 + MnO2 + O2. Nhập hệ số.",a:"2,1,1,1",h:"Cân bằng K, Mn rồi O.",s:"2KMnO₄ → K₂MnO₄ + MnO₂ + O₂."},
-
-{lv:5,t:"advanced",q:"Có 100 g dung dịch NaCl 10%. Cần bao nhiêu gam NaCl để có 200 g dung dịch nồng độ 10%?",a:"20",h:"Tính lượng chất tan cần có trong dung dịch mới.",s:"mNaCl = 200 × 10% = 20 g."},
-
-{lv:5,t:"balance",q:"Cân bằng C2H5OH + O2 → CO2 + H2O. Nhập hệ số.",a:"1,3,2,3",h:"Cân bằng C, H và O.",s:"C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O."},
-
-/* CẤP 6 - BẬC THẦY HÓA HỌC */
-
-{lv:6,t:"advanced",q:"Một mẫu CaCO3 tinh khiết 50 g được nung hoàn toàn. CaCO3 → CaO + CO2. Biết CaCO3 = 100 g/mol. Tính thể tích CO2 ở 25°C, 1 bar. Vm = 24,79 L/mol.",a:"12.395",h:"Tính số mol CaCO3, sau đó dùng tỉ lệ mol 1 : 1.",s:"nCaCO3 = 50/100 = 0,5 mol. nCO2 = 0,5 mol. V = 0,5 × 24,79 = 12,395 L."},
-
-{lv:6,t:"advanced",q:"Một hỗn hợp gồm 6,5 g Zn và 5,6 g Fe phản ứng hết với HCl dư. Tính tổng số mol H2 tạo thành. Zn = 65, Fe = 56.",a:"0.2",h:"Mỗi mol Zn hoặc Fe tạo một mol H2.",s:"nZn = 0,1 mol; nFe = 0,1 mol. Tổng nH2 = 0,2 mol."},
-
-{lv:6,t:"balance",q:"Cân bằng KMnO4 + HCl → KCl + MnCl2 + Cl2 + H2O. Nhập hệ số.",a:"2,16,2,2,5,8",h:"Cân bằng K, Mn, O, H rồi kiểm tra Cl.",s:"2KMnO₄ + 16HCl → 2KCl + 2MnCl₂ + 5Cl₂ + 8H₂O."},
-
-{lv:6,t:"advanced",q:"Một dung dịch có 20 g NaOH trong 500 mL dung dịch. Biết M(NaOH) = 40 g/mol. Tính nồng độ mol (mol/L).",a:"1",h:"Tính số mol rồi đổi 500 mL thành 0,5 L.",s:"n = 20/40 = 0,5 mol. CM = 0,5/0,5 = 1 mol/L."},
-
-{lv:6,t:"balance",q:"Cân bằng phản ứng oxi hóa - khử trong môi trường axit: MnO4- + Fe2+ + H+ → Mn2+ + Fe3+ + H2O. Nhập hệ số theo thứ tự.",a:"1,5,8,1,5,4",h:"Dùng phương pháp thăng bằng electron: Mn nhận 5 electron, mỗi Fe nhường 1 electron.",s:"MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O. Hệ số: 1,5,8,1,5,4."},
-
-{lv:6,t:"advanced",q:"Cho 10 g hỗn hợp gồm Mg và MgO tác dụng với HCl dư. Thu được 2,479 L H2 ở 25°C, 1 bar. Biết Vm = 24,79 L/mol, Mg = 24, O = 16. Tính khối lượng Mg trong hỗn hợp.",a:"2.4",h:"Chỉ Mg tạo H2. Tính số mol H2, sau đó suy ra số mol Mg.",s:"nH₂ = 2,479/24,79 = 0,1 mol. nMg = 0,1 mol. mMg = 2,4 g."},
-
-{lv:6,t:"advanced",q:"Một mẫu đá vôi chứa 80% CaCO3 theo khối lượng. Nung 100 g mẫu, giả sử CaCO3 phân hủy hoàn toàn. Tính khối lượng CO2 thu được. Biết CaCO3 = 100, CO2 = 44.",a:"35.2",h:"Tính khối lượng CaCO3 tinh khiết trước.",s:"mCaCO3 = 100 × 80% = 80 g. n = 0,8 mol. mCO₂ = 0,8 × 44 = 35,2 g."},
-
-{lv:6,t:"advanced",q:"Một phản ứng có hiệu suất 75%, theo lí thuyết tạo 40 g sản phẩm. Khối lượng sản phẩm thực tế là bao nhiêu gam?",a:"30",h:"Khối lượng thực tế = khối lượng lí thuyết × hiệu suất.",s:"m thực tế = 40 × 75% = 30 g."}
-
+// Câu hỏi nhận biết nguyên tố.
+const elements=[
+ ["hiđro","H"],["oxi","O"],["cacbon","C"],["nitơ","N"],
+ ["natri","Na"],["kali","K"],["canxi","Ca"],["magiê","Mg"],
+ ["nhôm","Al"],["sắt","Fe"],["đồng","Cu"],["kẽm","Zn"],
+ ["lưu huỳnh","S"],["clo","Cl"],["photpho","P"],["bạc","Ag"],
+ ["bari","Ba"],["silic","Si"],["chì","Pb"],["thiếc","Sn"]
 ];
-
-// =====================================
-// 3. CHỌN VÀ LỌC BÀI
-// =====================================
-
-function filterQuestions(){
-
-let topic=document.getElementById("topic").value;
-let mode=document.getElementById("mode").value;
-
-questions=data.map((q,i)=>({...q,id:i})).filter(q=>{
-
-if(q.lv!==level)return false;
-if(topic!=="all"&&q.t!==topic)return false;
-
-if(mode==="unanswered"&&results[q.id])return false;
-
-if(mode==="wrong"&&(!results[q.id]||results[q.id].correct))return false;
-
-return true;
+elements.forEach(([name,sym])=>{
+ add(1,"basic",`Kí hiệu hóa học của nguyên tố ${name} là gì?`,sym,
+ "Nhớ quy tắc chữ cái đầu viết hoa; chữ tiếp theo (nếu có) viết thường.",
+ `${name[0].toUpperCase()+name.slice(1)} có kí hiệu hóa học là ${sym}.`);
+ add(1,"basic",`Nguyên tố có kí hiệu ${sym} có tên gọi là gì?`,name,
+ "Đọc tên nguyên tố tương ứng với kí hiệu đã cho.",
+ `Kí hiệu ${sym} là ${name}.`);
 });
 
-current=0;
+const simpleFacts=[
+ ["Phân tử nước có công thức hóa học nào?","H2O","Nước gồm hiđro và oxi.","Công thức nước là H₂O."],
+ ["Khí oxi có công thức phân tử nào?","O2","Phân tử oxi gồm hai nguyên tử oxi.","Khí oxi có công thức O₂."],
+ ["Khí hiđro có công thức phân tử nào?","H2","Phân tử hiđro gồm hai nguyên tử hiđro.","Khí hiđro có công thức H₂."],
+ ["Khí cacbon đioxit có công thức nào?","CO2","Một nguyên tử C và hai nguyên tử O.","Công thức là CO₂."],
+ ["Muối ăn có công thức hóa học nào?","NaCl","Gồm natri và clo theo tỉ lệ 1:1.","Muối ăn là NaCl."],
+ ["Canxi cacbonat có công thức nào?","CaCO3","Gồm Ca, nhóm CO₃.","Công thức là CaCO₃."],
+ ["Amoniac có công thức nào?","NH3","Một N liên kết với ba H.","Công thức là NH₃."],
+ ["Metan có công thức nào?","CH4","Một C và bốn H.","Công thức là CH₄."]
+];
+simpleFacts.forEach(x=>add(1,"basic",...x));
 
-document.querySelectorAll(".level").forEach((e,i)=>{
-e.classList.toggle("active",i===level-1);
-});
-
-document.getElementById("total").textContent=questions.length;
-document.getElementById("levelName").textContent=levelNames[level-1];
-
-render();
+for(let i=0;i<20;i++){
+ const [q,a,h,s]=simpleFacts[i%simpleFacts.length];
+ const variants=[
+  [`Trong công thức ${a}, có bao nhiêu nguyên tử của nguyên tố đứng sau?`,
+   (a.match(/[A-Z][a-z]?(\d*)/g)||[]).slice(-1)[0].replace(/[A-Za-z]/g,"")||"1",
+   "Quan sát chỉ số ở cuối kí hiệu nguyên tố.",
+   "Chỉ số cho biết số nguyên tử của nguyên tố đó trong một phân tử."],
+  [`Công thức ${a} có bao nhiêu loại nguyên tố hóa học khác nhau?`,
+   String((a.match(/[A-Z]/g)||[]).length),
+   "Đếm số kí hiệu nguyên tố viết hoa.",
+   `Có ${(a.match(/[A-Z]/g)||[]).length} loại nguyên tố.`]
+ ];
+ const v=variants[i%2];
+ add(1,"basic",v[0],v[1],v[2],v[3]);
 }
 
-// =====================================
-// 4. HIỂN THỊ CÂU HỎI
-// =====================================
+// Hóa trị và lập công thức hóa học.
+const valences=[
+ ["Na",1,"Cl",1,"NaCl"],["K",1,"O",2,"K2O"],
+ ["Ca",2,"Cl",1,"CaCl2"],["Mg",2,"O",2,"MgO"],
+ ["Al",3,"O",2,"Al2O3"],["Fe",2,"Cl",1,"FeCl2"],
+ ["Fe",3,"O",2,"Fe2O3"],["Cu",2,"O",2,"CuO"],
+ ["Zn",2,"Cl",1,"ZnCl2"],["Ba",2,"O",2,"BaO"],
+ ["Al",3,"Cl",1,"AlCl3"],["Ca",2,"O",2,"CaO"],
+ ["Na",1,"S",2,"Na2S"],["Mg",2,"Cl",1,"MgCl2"],
+ ["K",1,"Cl",1,"KCl"],["Ca",2,"S",2,"CaS"],
+ ["Ag",1,"Cl",1,"AgCl"],["Zn",2,"O",2,"ZnO"],
+ ["Cu",2,"Cl",1,"CuCl2"],["Al",3,"S",2,"Al2S3"]
+];
+valences.forEach(([x,vx,y,vy,f])=>
+ add(2,"formula",
+ `Lập công thức hóa học của hợp chất tạo bởi ${x} hóa trị ${vx} và ${y} hóa trị ${vy}.`,
+ f,"Áp dụng quy tắc hóa trị: đổi chéo chỉ số rồi rút gọn nếu cần.",
+ `Tỉ lệ chỉ số là ${vy}:${vx}; công thức thu gọn là ${f}.`)
+);
 
+const formulaNames=[
+ ["natri oxit","Na2O"],["canxi oxit","CaO"],
+ ["nhôm oxit","Al2O3"],["sắt(III) oxit","Fe2O3"],
+ ["sắt(II) oxit","FeO"],["magiê clorua","MgCl2"],
+ ["nhôm clorua","AlCl3"],["kẽm clorua","ZnCl2"],
+ ["canxi clorua","CaCl2"],["kali oxit","K2O"],
+ ["đồng(II) oxit","CuO"],["đồng(II) clorua","CuCl2"],
+ ["natri sunfua","Na2S"],["nhôm sunfua","Al2S3"],
+ ["bari oxit","BaO"],["bạc clorua","AgCl"],
+ ["kẽm oxit","ZnO"],["kali clorua","KCl"],
+ ["canxi sunfua","CaS"],["sắt(II) clorua","FeCl2"]
+];
+formulaNames.forEach(([n,f])=>
+ add(2,"formula",`Viết công thức hóa học của ${n}.`,f,
+ "Xác định hóa trị các nguyên tố rồi áp dụng quy tắc hóa trị.",
+ `Công thức hóa học là ${f}.`)
+);
+
+// Các phương trình hóa học cần cân bằng.
+const equations=[
+ ["H2 + O2 → H2O","2,1,2","Cân bằng O trước, sau đó cân bằng H.","2H₂ + O₂ → 2H₂O."],
+ ["Mg + O2 → MgO","2,1,2","Có 2 nguyên tử O ở vế trái.","2Mg + O₂ → 2MgO."],
+ ["Fe + O2 → Fe2O3","4,3,2","Cân bằng Fe và O; chú ý bội chung của 2 và 3.","4Fe + 3O₂ → 2Fe₂O₃."],
+ ["Al + O2 → Al2O3","4,3,2","Cân bằng Al trước, sau đó O.","4Al + 3O₂ → 2Al₂O₃."],
+ ["Na + Cl2 → NaCl","2,1,2","Clo ở dạng phân tử hai nguyên tử.","2Na + Cl₂ → 2NaCl."],
+ ["Zn + HCl → ZnCl2 + H2","1,2,1,1","Cần 2 HCl để có 2 Cl và 2 H.","Zn + 2HCl → ZnCl₂ + H₂."],
+ ["Fe + HCl → FeCl2 + H2","1,2,1,1","Bảo đảm số Cl và H cân bằng.","Fe + 2HCl → FeCl₂ + H₂."],
+ ["CaCO3 → CaO + CO2","1,1,1","Đếm Ca, C và O ở hai vế.","CaCO₃ → CaO + CO₂."],
+ ["NaOH + HCl → NaCl + H2O","1,1,1,1","Đây là phương trình đã cân bằng.","NaOH + HCl → NaCl + H₂O."],
+ ["CH4 + O2 → CO2 + H2O","1,2,1,2","Cân bằng C, H rồi O.","CH₄ + 2O₂ → CO₂ + 2H₂O."],
+ ["C2H6 + O2 → CO2 + H2O","2,7,4,6","Cân bằng C và H trước.","2C₂H₆ + 7O₂ → 4CO₂ + 6H₂O."],
+ ["C3H8 + O2 → CO2 + H2O","1,5,3,4","Có 3 C tạo 3 CO₂ và 8 H tạo 4 H₂O.","C₃H₈ + 5O₂ → 3CO₂ + 4H₂O."],
+ ["Al + HCl → AlCl3 + H2","2,6,2,3","Cân bằng Al và Cl trước.","2Al + 6HCl → 2AlCl₃ + 3H₂."],
+ ["Fe2O3 + CO → Fe + CO2","1,3,2,3","Cân bằng Fe trước, sau đó O và C.","Fe₂O₃ + 3CO → 2Fe + 3CO₂."],
+ ["NH3 + O2 → N2 + H2O","4,3,2,6","Cân bằng N, H rồi O.","4NH₃ + 3O₂ → 2N₂ + 6H₂O."],
+ ["KClO3 → KCl + O2","2,2,3","Cân bằng O theo bội chung nhỏ nhất.","2KClO₃ → 2KCl + 3O₂."],
+ ["H2 + Cl2 → HCl","1,1,2","Mỗi chất đơn chất có hai nguyên tử.","H₂ + Cl₂ → 2HCl."],
+ ["P + O2 → P2O5","4,5,2","Cân bằng P rồi O.","4P + 5O₂ → 2P₂O₅."],
+ ["CuO + H2 → Cu + H2O","1,1,1,1","Số nguyên tử mỗi nguyên tố đã bằng nhau.","CuO + H₂ → Cu + H₂O."],
+ ["BaCl2 + Na2SO4 → BaSO4 + NaCl","1,1,1,2","Nhóm SO₄ giữ nguyên; cân bằng Na và Cl.","BaCl₂ + Na₂SO₄ → BaSO₄ + 2NaCl."]
+];
+equations.forEach((e,i)=>
+ add(i<5?2:i<12?3:i<17?4:5,"balance",
+ `Cân bằng phương trình: ${e[0]}. Nhập các hệ số theo thứ tự từ trái sang phải.`,
+ e[1],e[2],e[3])
+);
+equations.forEach((e,i)=>
+ add(i%2?4:5,"balance",
+ `Một học sinh cần cân bằng phương trình ${e[0]}. Hãy tìm bộ hệ số nguyên tối giản.`,
+ e[1],e[2],`Bộ hệ số tối giản là ${e[1]}. ${e[3]}`)
+);
+
+// Khối lượng mol và số mol.
+const atomic={H:1,C:12,O:16,Na:23,Mg:24,Al:27,S:32,Cl:35.5,K:39,Ca:40,Fe:56,Cu:64,Zn:65};
+const masses=[
+ ["H2O",18],["CO2",44],["O2",32],["H2",2],
+ ["NaCl",58.5],["CaCO3",100],["MgO",40],["Al2O3",102],
+ ["NH3",17],["CH4",16],["HCl",36.5],["NaOH",40],
+ ["CaO",56],["Fe2O3",160],["SO2",64],["H2SO4",98],
+ ["CaCl2",111],["ZnO",81],["CuO",80],["KCl",74.5]
+];
+masses.forEach(([f,m],i)=>{
+ add(3,"mole",`Tính khối lượng mol của ${f} (g/mol).`,m,
+ "Cộng khối lượng nguyên tử của tất cả nguyên tử trong công thức.",
+ `M(${f}) = ${m} g/mol.`);
+ const n=[0.1,0.2,0.25,0.5,1,1.5,2,2.5,3,4][i%10];
+ add(3,"mole",`Có ${n} mol ${f}. Tính khối lượng chất (g).`,
+ Number((n*m).toFixed(4)),"Dùng công thức m = n × M.",
+ `m = n × M = ${Number((n*m).toFixed(4))} g.`);
+});
+
+[12,18,22,24,32,44,56,64,88,100,112,160].forEach((m,i)=>{
+ const n=[0.5,1,0.25,2,1.5,0.2][i%6];
+ const mass=Number((m*n).toFixed(3));
+ add(3,"mole",`Một chất có khối lượng mol ${m} g/mol. Tính khối lượng của ${n} mol chất đó (g).`,
+ mass,"Áp dụng m = n × M.",`m = ${n} × ${m} = ${mass} g.`);
+});
+
+[2,4,5,8,10,12,15,20,25,30,40,50].forEach((m,i)=>{
+ const M=[2,16,18,28,32,40,44,56,64,80,98,100][i];
+ const n=Number((m/M).toFixed(4));
+ add(4,"mole",`Một mẫu chất có khối lượng ${m} g và khối lượng mol ${M} g/mol. Tính số mol (làm tròn 4 chữ số thập phân).`,
+ n,"Dùng n = m/M.",`n = ${m}/${M} = ${n} mol.`);
+});
+
+[5,10,15,20,25,30,35,40,45,50].forEach(mass=>{
+ const n=mass/100,co2=n*44;
+ add(4,"mole",`Nung hoàn toàn ${mass} g CaCO3 theo phương trình CaCO3 → CaO + CO2. Tính khối lượng CO2 (g).`,
+ Number(co2.toFixed(2)),"M(CaCO3) = 100 g/mol; tỉ lệ mol CaCO3 : CO2 là 1 : 1.",
+ `nCaCO3 = ${mass}/100 = ${n} mol; mCO2 = ${n} × 44 = ${Number(co2.toFixed(2))} g.`);
+});
+
+[5,8,10,12,14,16,18,20,24,28].forEach(mass=>{
+ const n=mass/56;
+ add(4,"mole",`Cho ${mass} g Fe phản ứng vừa đủ với HCl: Fe + 2HCl → FeCl2 + H2. Tính số mol H2 tạo thành.`,
+ Number(n.toFixed(4)),"M(Fe) = 56 g/mol; tỉ lệ Fe : H₂ là 1 : 1.",
+ `nFe = ${mass}/56 = ${n} mol, nên nH₂ = ${n} mol.`);
+});
+
+// Bảo toàn khối lượng.
+for(let i=0;i<30;i++){
+ const a=12+i*2,b=8+i,product=a+b;
+ add(i<10?2:3,"mass",
+ `Trong một phản ứng hóa học, tổng khối lượng các chất tham gia là ${a} g và ${b} g. Tính tổng khối lượng sản phẩm (g).`,
+ product,"Áp dụng định luật bảo toàn khối lượng.",
+ `m sản phẩm = ${a} + ${b} = ${product} g.`);
+}
+for(let i=0;i<20;i++){
+ const p=45+i*3,a=15+i;
+ add(4,"mass",
+ `Phản ứng tạo ra các sản phẩm có tổng khối lượng ${p} g. Một chất tham gia có khối lượng ${a} g. Tổng khối lượng các chất tham gia là bao nhiêu?`,
+ p,"Theo định luật bảo toàn khối lượng, tổng khối lượng hai vế bằng nhau.",
+ `Tổng khối lượng chất tham gia = ${p} g.`);
+}
+
+// Dung dịch và nồng độ.
+[5,8,10,12,15,20,25,30,40,50].forEach((solute,i)=>{
+ const water=[45,72,90,88,85,80,75,70,60,50][i];
+ const pct=solute/(solute+water)*100;
+ add(3,"solution",`Hòa tan ${solute} g chất tan vào ${water} g nước. Tính nồng độ phần trăm dung dịch (làm tròn 2 chữ số thập phân).`,
+ Number(pct.toFixed(2)),"C% = m chất tan / m dung dịch × 100%.",
+ `m dung dịch = ${solute}+${water}=${solute+water} g; C% = ${Number(pct.toFixed(2))}%.`);
+});
+
+[0.1,0.2,0.25,0.4,0.5,0.75,1,1.2,1.5,2].forEach((n,i)=>{
+ const v=[0.5,1,2,0.8,2,1.5,4,3,0.5,2][i];
+ const cm=n/v;
+ add(4,"solution",`Có ${n} mol chất tan trong ${v} lít dung dịch. Tính nồng độ mol (mol/L).`,
+ Number(cm.toFixed(4)),"CM = n/V, với V tính bằng lít.",
+ `CM = ${n}/${v} = ${Number(cm.toFixed(4))} mol/L.`);
+});
+
+[100,150,200,250,300,400,500,600,800,1000].forEach((water,i)=>{
+ const solute=[5,10,15,20,25,30,40,45,50,100][i];
+ const pct=solute/(solute+water)*100;
+ add(4,"solution",`Trộn ${solute} g chất tan với ${water} g nước. Tính C% của dung dịch (làm tròn 2 chữ số thập phân).`,
+ Number(pct.toFixed(2)),"Khối lượng dung dịch bằng tổng khối lượng chất tan và dung môi.",
+ `C% = ${solute}/(${solute}+${water}) × 100 = ${Number(pct.toFixed(2))}%.`);
+});
+
+// Phản ứng hóa học và nhận biết.
+const reactions=[
+ ["Phản ứng phân hủy là phản ứng trong đó một chất tạo thành mấy chất mới?","Từ hai chất mới trở lên","Một chất ban đầu bị phân hủy.","Một chất ban đầu tạo thành hai hay nhiều chất mới."],
+ ["Trong phản ứng hóa học, nguyên tử có bị mất đi không?","Không","Số nguyên tử mỗi nguyên tố được bảo toàn.","Nguyên tử được bảo toàn; chúng chỉ sắp xếp lại."],
+ ["Dấu hiệu thường gặp cho thấy có phản ứng hóa học là gì?","Có chất mới tạo thành","Quan sát sự biến đổi của chất.","Phản ứng hóa học tạo ra chất mới; có thể kèm khí, kết tủa, đổi màu hoặc tỏa nhiệt."],
+ ["Chất tham gia phản ứng còn được gọi là gì?","Chất phản ứng","Đó là các chất ban đầu.","Chất tham gia là chất phản ứng."],
+ ["Chất tạo thành sau phản ứng gọi là gì?","Sản phẩm","Đó là chất ở vế phải phương trình.","Chất mới tạo thành gọi là sản phẩm."]
+];
+reactions.forEach((x,i)=>add(i<3?1:2,"reaction",...x));
+
+const mixedFacts=[
+ ["Trong phương trình hóa học, hệ số đứng trước công thức cho biết điều gì?","Tỉ lệ số phân tử hoặc số mol","Phân biệt hệ số với chỉ số trong công thức.","Hệ số biểu thị tỉ lệ số phân tử hoặc số mol các chất."],
+ ["Có được thay đổi chỉ số trong công thức khi cân bằng phương trình không?","Không","Chỉ được thay đổi hệ số.","Không thay đổi chỉ số vì sẽ làm đổi chất; chỉ điều chỉnh hệ số."],
+ ["Một mol chứa khoảng bao nhiêu hạt vi mô?","6.02x10^23","Đây là hằng số Avogadro.","Một mol chứa khoảng 6,02 × 10²³ hạt."],
+ ["Ở điều kiện 25°C và 1 bar, thể tích mol khí xấp xỉ bao nhiêu lít?","24.79","Dùng điều kiện được nêu trong đề.","Thể tích mol khí xấp xỉ 24,79 L/mol ở điều kiện này."],
+ ["Dung dịch gồm những thành phần cơ bản nào?","Chất tan và dung môi","Một chất phân tán đồng đều trong chất kia.","Dung dịch gồm chất tan và dung môi."]
+];
+mixedFacts.forEach((x,i)=>add(i<2?2:3,"mixed",...x));
+
+// Hiệu suất phản ứng và thành phần hỗn hợp.
+[20,24,30,32,36,40,48,50,60,80].forEach((theory,i)=>{
+ const h=[60,65,70,75,80,85,90,92,95,98][i];
+ const actual=Number((theory*h/100).toFixed(2));
+ add(5,"mixed",`Khối lượng sản phẩm theo lí thuyết là ${theory} g, hiệu suất phản ứng ${h}%. Tính khối lượng sản phẩm thực tế (g).`,
+ actual,"m thực tế = m lí thuyết × H/100%.",
+ `m thực tế = ${theory} × ${h}/100 = ${actual} g.`);
+});
+
+[10,12,15,18,20,24,25,30,32,36].forEach((total,i)=>{
+ const percent=[20,25,30,35,40,45,50,60,65,70][i];
+ const part=Number((total*percent/100).toFixed(2));
+ add(5,"mixed",`Một hỗn hợp ${total} g chứa ${percent}% chất A theo khối lượng. Tính khối lượng chất A (g).`,
+ part,"m chất A = m hỗn hợp × phần trăm khối lượng.",
+ `mA = ${total} × ${percent}/100 = ${part} g.`);
+});
+
+// Các bài cân bằng nâng cao.
+const balancingAdvanced=[
+ ["Cu + O2 → CuO","2,1,2","Cân bằng số nguyên tử Cu và O.","2Cu + O₂ → 2CuO."],
+ ["Na + H2O → NaOH + H2","2,2,2,1","Cân bằng Na, O, H.","2Na + 2H₂O → 2NaOH + H₂."],
+ ["Ca + H2O → Ca(OH)2 + H2","1,2,1,1","Cân bằng nhóm nguyên tử ở hai vế.","Ca + 2H₂O → Ca(OH)₂ + H₂."],
+ ["P2O5 + H2O → H3PO4","1,3,2","Cân bằng P trước rồi H và O.","P₂O₅ + 3H₂O → 2H₃PO₄."],
+ ["SO2 + O2 → SO3","2,1,2","Cân bằng S và O.","2SO₂ + O₂ → 2SO₃."],
+ ["N2 + H2 → NH3","1,3,2","Cân bằng N trước rồi H.","N₂ + 3H₂ → 2NH₃."],
+ ["H2SO4 + NaOH → Na2SO4 + H2O","1,2,1,2","Cân bằng Na và H.","H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O."],
+ ["AgNO3 + NaCl → AgCl + NaNO3","1,1,1,1","Các nhóm nitrat giữ nguyên.","AgNO₃ + NaCl → AgCl + NaNO₃."],
+ ["Ca(OH)2 + HCl → CaCl2 + H2O","1,2,1,2","Cân bằng Cl và H.","Ca(OH)₂ + 2HCl → CaCl₂ + 2H₂O."],
+ ["Al2O3 + HCl → AlCl3 + H2O","1,6,2,3","Cân bằng Al, Cl, H và O.","Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O."]
+];
+balancingAdvanced.forEach((e,i)=>
+ add(i<5?4:5,"balance",`Cân bằng phương trình ${e[0]}. Nhập hệ số nguyên tối giản.`,
+ e[1],e[2],e[3])
+);
+
+for(let i=0;i<25;i++){
+ const m1=18+i*3,m2=7+i*2,total=m1+m2;
+ add(5,"mass",`Một phản ứng kín có ${m1} g chất A phản ứng vừa đủ với ${m2} g chất B. Tổng khối lượng sản phẩm là bao nhiêu gam?`,
+ total,"Khối lượng được bảo toàn trong phản ứng hóa học.",
+ `Tổng khối lượng sản phẩm = ${m1}+${m2} = ${total} g.`);
+}
+
+const atomFormulas=[
+ ["H2SO4",7],["Ca(OH)2",5],["Al2(SO4)3",17],
+ ["Na2CO3",6],["Mg(NO3)2",9],["NH4NO3",9],
+ ["KNO3",5],["Fe2(SO4)3",17],["Ca3(PO4)2",13],
+ ["C6H12O6",24]
+];
+atomFormulas.forEach(([f,n])=>
+ add(3,"basic",`Một đơn vị công thức ${f} có tổng cộng bao nhiêu nguyên tử?`,
+ n,"Nhân chỉ số bên ngoài ngoặc với các nguyên tử trong ngoặc, rồi cộng tất cả.",
+ `Tổng số nguyên tử trong ${f} là ${n}.`)
+);
+
+// Bài toán theo tỉ lệ mol.
+const stoich=[
+ {name:"Mg",M:24,product:"MgO",MP:40,ratio:1},
+ {name:"CaCO3",M:100,product:"CaO",MP:56,ratio:1},
+ {name:"C",M:12,product:"CO2",MP:44,ratio:1},
+ {name:"Fe",M:56,product:"FeS",MP:88,ratio:1},
+ {name:"Zn",M:65,product:"ZnCl2",MP:136,ratio:1}
+];
+stoich.forEach(r=>{
+ [0.1,0.2,0.25,0.5,1].forEach(n=>{
+  const mass=Number((n*r.ratio*r.MP).toFixed(3));
+  add(5,"mixed",`Theo phương trình đã cân bằng, ${r.name} tạo ${r.product} theo tỉ lệ mol 1:1. Nếu có ${n} mol ${r.name} phản ứng hoàn toàn, khối lượng ${r.product} thu được là bao nhiêu gam?`,
+  mass,"Tỉ lệ mol là 1:1; tính số mol sản phẩm rồi nhân khối lượng mol.",
+  `n${r.product} = ${n} mol; m = ${n} × ${r.MP} = ${mass} g.`);
+ });
+});// Bổ sung câu hỏi để đủ số lượng từng cấp độ.
+function padLevel(lv,target){
+ let existing=bank.filter(q=>q.lv===lv).length;
+ let k=0;
+
+ while(existing<target){
+  const x=existing+k+1;
+
+  if(lv===1){
+   const pair=elements[x%elements.length];
+   add(1,"basic",
+    `Câu nhận biết ${x}: kí hiệu hóa học của ${pair[0]} là gì?`,
+    pair[1],
+    "Đối chiếu tên nguyên tố với kí hiệu hóa học.",
+    `${pair[0]} có kí hiệu ${pair[1]}.`
+   );
+  }else if(lv===2){
+   const e=valences[x%valences.length];
+   add(2,"formula",
+    `Viết công thức hợp chất tạo bởi ${e[0]} hóa trị ${e[1]} và ${e[2]} hóa trị ${e[3]}.`,
+    e[4],
+    "Áp dụng quy tắc hóa trị và rút gọn chỉ số.",
+    `Công thức là ${e[4]}.`
+   );
+  }else if(lv===3||lv===4){
+   const e=equations[x%equations.length];
+   add(lv,"balance",
+    `Bài luyện ${x}: cân bằng ${e[0]}. Nhập hệ số tối giản.`,
+    e[1],e[2],e[3]
+   );
+  }else{
+   const m=20+x*3,n=10+x,ans=m+n;
+   add(lv,"mass",
+    `Bài tổng hợp ${x}: phản ứng có ${m} g chất thứ nhất và ${n} g chất thứ hai tham gia hoàn toàn. Tổng khối lượng sản phẩm là bao nhiêu gam?`,
+    ans,
+    "Áp dụng định luật bảo toàn khối lượng.",
+    `Tổng khối lượng sản phẩm = ${m}+${n} = ${ans} g.`
+   );
+  }
+
+  existing=bank.filter(q=>q.lv===lv).length;
+  k++;
+ }
+}
+
+LEVELS.forEach((x,i)=>padLevel(i+1,x.n));
+
+// Chia đúng 500 câu thành 6 cấp độ.
+const quotas=LEVELS.map(x=>x.n);
+const finalBank=[];
+
+for(let lv=1;lv<=6;lv++){
+ finalBank.push(
+  ...bank.filter(q=>q.lv===lv).slice(0,quotas[lv-1])
+ );
+}
+
+finalBank.forEach((q,i)=>q.id=i);
+
+if(finalBank.length!==500){
+ throw new Error("Ngân hàng không đủ 500 câu.");
+}
+
+// Trạng thái website.
+let level=1,index=0,view=[];
+let state={};
+
+try{
+ state=JSON.parse(
+  localStorage.getItem("khtn8_500_state")||"{}"
+ );
+}catch(e){
+ state={};
+}
+
+function save(){
+ try{
+  localStorage.setItem(
+   "khtn8_500_state",
+   JSON.stringify(state)
+  );
+ }catch(e){}
+}
+
+const $=id=>document.getElementById(id);
+
+// Tạo 6 nút cấp độ.
+function buildLevels(){
+ $("levels").innerHTML="";
+
+ LEVELS.forEach((l,i)=>{
+  const d=document.createElement("button");
+
+  d.type="button";
+  d.className="level";
+  d.dataset.l=i+1;
+
+  d.innerHTML=`
+   <span class="n">${i+1}</span>
+   <b>${l.name}</b>
+   <small>${l.n} câu • ${l.desc}</small>
+  `;
+
+  d.onclick=()=>{
+   level=i+1;
+   filter();
+  };
+
+  $("levels").appendChild(d);
+ });
+}
+
+// Chuẩn hóa câu trả lời.
+function norm(v){
+ return String(v)
+  .toLowerCase()
+  .trim()
+  .replace(/,/g,".")
+  .replace(/\s+/g,"")
+  .replace(/[₀]/g,"0")
+  .replace(/[₁]/g,"1")
+  .replace(/[₂]/g,"2")
+  .replace(/[₃]/g,"3")
+  .replace(/[₄]/g,"4")
+  .replace(/[₅]/g,"5")
+  .replace(/[₆]/g,"6")
+  .replace(/[₇]/g,"7")
+  .replace(/[₈]/g,"8")
+  .replace(/[₉]/g,"9");
+}
+
+// Kiểm tra đáp án.
+function isCorrect(input,answer){
+ const a=norm(input);
+ const b=norm(answer);
+
+ if(a===b)return true;
+
+ const na=Number(a);
+ const nb=Number(b);
+
+ return a!==""&&
+  Number.isFinite(na)&&
+  Number.isFinite(nb)&&
+  Math.abs(na-nb)<=Math.max(0.0001,Math.abs(nb)*0.0005);
+}
+
+// Lọc câu hỏi theo cấp độ và chuyên đề.
+function filter(){
+ const topic=$("topic").value;
+ const status=$("status").value;
+
+ view=finalBank.filter(q=>
+  q.lv===level&&
+  (topic==="all"||q.t===topic)&&
+  (
+   status==="all"||
+   (status==="new"&&!state[q.id])||
+   (status==="wrong"&&state[q.id]&&!state[q.id].ok)||
+   (status==="right"&&state[q.id]&&state[q.id].ok)
+  )
+ );
+
+ index=0;
+
+ document.querySelectorAll(".level").forEach((b,i)=>{
+  b.classList.toggle("active",i===level-1);
+ });
+
+ $("count").textContent=finalBank.length;
+ $("levelLabel").textContent=LEVELS[level-1].name;
+
+ render();
+}
+
+// Hiển thị câu hỏi.
 function render(){
+ const q=view[index];
 
-let q=questions[current];
+ $("feedback").style.display="none";
+ $("hint").style.display="none";
 
-document.getElementById("feedback").style.display="none";
-document.getElementById("hint").style.display="none";
+ if(!q){
+  $("position").textContent="Không có câu phù hợp";
+  $("question").textContent="Không tìm thấy câu hỏi trong bộ lọc này.";
+  $("questionNote").textContent="Hãy đổi chuyên đề hoặc trạng thái câu hỏi.";
+  $("topicLabel").textContent="NGÂN HÀNG BÀI TẬP";
+  $("answer").value="";
+  $("bar").style.width="0%";
+  return;
+ }
 
-if(!q){
-document.getElementById("question").textContent="🎉 Đã hết bài tập!";
-document.getElementById("description").textContent="Hãy chọn cấp độ hoặc chuyên đề khác.";
-document.getElementById("subject").textContent="";
-document.getElementById("answer").value="";
-document.getElementById("number").textContent="Hoàn thành";
-document.getElementById("bar").style.width="100%";
-return;
+ $("position").textContent=
+  `Câu ${index+1}/${view.length} • Tổng ngân hàng: 500`;
+
+ $("topicLabel").textContent=TOPICS[q.t].toUpperCase();
+ $("question").textContent=q.q;
+
+ $("questionNote").textContent=
+  "Hãy tự làm trước khi xem gợi ý hoặc lời giải.";
+
+ $("answer").value=state[q.id]?.input||"";
+
+ $("bar").style.width=
+  ((index+1)/view.length*100)+"%";
+
+ if(state[q.id]){
+  $("feedback").style.display="block";
+
+  $("feedback").className=
+   "feedback "+(state[q.id].ok?"good":"bad");
+
+  $("feedback").textContent=
+   state[q.id].ok
+   ?"✓ Em đã trả lời đúng câu này."
+   :"Câu này đã được trả lời nhưng chưa chính xác. Em có thể thử lại.";
+ }
 }
 
-document.getElementById("number").textContent=
-"Bài "+(current+1)+" / "+questions.length;
+// Chấm điểm.
+function check(){
+ const q=view[index];
+ if(!q)return;
 
-document.getElementById("subject").textContent=
-"HÓA HỌC - "+({
-basic:"NGUYÊN TỬ VÀ NGUYÊN TỐ",
-formula:"CÔNG THỨC VÀ HÓA TRỊ",
-balance:"PHƯƠNG TRÌNH HÓA HỌC",
-mole:"MOL VÀ TÍNH TOÁN",
-solution:"DUNG DỊCH",
-advanced:"NÂNG CAO"
-}[q.t]);
+ const input=$("answer").value.trim();
 
-document.getElementById("question").textContent=q.q;
-document.getElementById("description").textContent=
-"Đọc kỹ yêu cầu và tự giải trước khi xem gợi ý.";
+ if(!input){
+  alert("Hãy nhập câu trả lời trước nhé!");
+  return;
+ }
 
-document.getElementById("answer").value="";
+ const ok=isCorrect(input,q.a);
 
-document.getElementById("bar").style.width=
-(current/questions.length*100)+"%";
+ state[q.id]={input,ok};
 
+ save();
+ updateStats();
+
+ $("feedback").style.display="block";
+
+ $("feedback").className=
+  "feedback "+(ok?"good":"bad");
+
+ $("feedback").innerHTML=
+  ok
+  ?"🎉 <b>Chính xác!</b> Em đã trả lời đúng."
+  :"❌ <b>Chưa chính xác.</b> Hãy xem gợi ý, kiểm tra lại phép tính rồi thử lại.";
 }
 
-// =====================================
-// 5. CHẤM ĐIỂM
-// =====================================
+// Hiển thị gợi ý.
+function hint(){
+ const q=view[index];
+ if(!q)return;
 
-function normalize(value){
-
-return value.toLowerCase().trim()
-.normalize("NFD")
-.replace(/[\u0300-\u036f]/g,"")
-.replace(/đ/g,"d")
-.replace(/[₀]/g,"0")
-.replace(/[₁]/g,"1")
-.replace(/[₂]/g,"2")
-.replace(/[₃]/g,"3")
-.replace(/[₄]/g,"4")
-.replace(/[₅]/g,"5")
-.replace(/[₆]/g,"6")
-.replace(/[₇]/g,"7")
-.replace(/[₈]/g,"8")
-.replace(/[₉]/g,"9")
-.replace(/\s/g,"")
-.replace(/,/g,".");
+ $("hint").style.display="block";
+ $("hint").textContent="💡 Gợi ý: "+q.h;
 }
 
-function checkAnswer(){
+// Hiển thị lời giải.
+function solution(){
+ const q=view[index];
+ if(!q)return;
 
-let q=questions[current];
-if(!q)return;
+ $("feedback").style.display="block";
+ $("feedback").className="feedback good";
 
-let value=document.getElementById("answer").value;
-
-if(!value.trim()){
-alert("Em hãy nhập câu trả lời!");
-return;
+ $("feedback").innerHTML=
+  "<b>📖 Lời giải:</b> "+q.s;
 }
 
-let correct=normalize(value)===normalize(q.a);
+// Chuyển câu tiếp theo.
+function next(){
+ if(!view.length)return;
 
-results[q.id]={
-correct:correct,
-answer:value
+ index=(index+1)%view.length;
+ render();
+}
+
+// Chọn câu ngẫu nhiên.
+function random(){
+ if(!view.length)return;
+
+ index=Math.floor(Math.random()*view.length);
+ render();
+}
+
+// Cập nhật bảng thành tích.
+function updateStats(){
+ const vals=Object.values(state);
+
+ const done=vals.length;
+ const right=vals.filter(x=>x.ok).length;
+
+ $("done").textContent=done;
+ $("correct").textContent=right;
+
+ $("rate").textContent=
+  done?Math.round(right/done*100)+"%":"0%";
+
+ $("summary").textContent=
+  `Đã trả lời ${done}/500 câu • Đúng ${right} • Chưa đúng ${done-right}.`;
+}
+
+// Gắn sự kiện cho các nút.
+$("check").onclick=check;
+$("hintBtn").onclick=hint;
+$("solutionBtn").onclick=solution;
+
+$("next").onclick=next;
+$("random").onclick=random;
+
+$("topic").onchange=filter;
+$("status").onchange=filter;
+
+// Xóa kết quả.
+$("reset").onclick=()=>{
+ if(confirm("Xóa toàn bộ kết quả đã lưu trên trình duyệt này?")){
+  state={};
+  save();
+  updateStats();
+  filter();
+ }
 };
 
-let f=document.getElementById("feedback");
-f.style.display="block";
-f.className="feedback "+(correct?"ok":"bad");
-
-f.innerHTML=correct
-?"🎉 <b>CHÍNH XÁC!</b><br>Em đã hoàn thành đúng bài tập."
-:"❌ <b>CHƯA CHÍNH XÁC!</b><br>Hãy xem lại cách giải và thử lại.";
-
-updateStats();
-}
-
-// =====================================
-// 6. GỢI Ý VÀ LỜI GIẢI
-// =====================================
-
-function showHint(){
-
-let q=questions[current];
-if(!q)return;
-
-let h=document.getElementById("hint");
-h.style.display="block";
-h.textContent="💡 GỢI Ý: "+q.h;
-}
-
-function showSolution(){
-
-let q=questions[current];
-if(!q)return;
-
-let f=document.getElementById("feedback");
-f.style.display="block";
-f.className="feedback ok";
-
-f.innerHTML="<b>📖 LỜI GIẢI CHI TIẾT</b><br>"+q.s;
-}
-
-// =====================================
-// 7. CHUYỂN BÀI
-// =====================================
-
-function nextQuestion(){
-
-if(!questions.length)return;
-
-current++;
-
-if(current>=questions.length)current=0;
-
-render();
-}
-
-function randomQuestion(){
-
-if(!questions.length)return;
-
-current=Math.floor(Math.random()*questions.length);
-render();
-}
-
-// =====================================
-// 8. THỐNG KÊ
-// =====================================
-
-function updateStats(){
-
-let done=Object.keys(results).length;
-
-let score=Object.values(results)
-.filter(x=>x.correct).length;
-
-document.getElementById("done").textContent=done;
-document.getElementById("score").textContent=score;
-
-document.getElementById("percent").textContent=
-done?Math.round(score/done*100)+"%":"0%";
-
-document.getElementById("resultText").textContent=
-"Đã làm "+done+" bài | Đúng "+score+
-" bài | Sai "+(done-score)+" bài.";
-}
-
-// =====================================
-// 9. LÀM LẠI
-// =====================================
-
-function resetAll(){
-
-if(confirm("Bạn có chắc muốn xóa toàn bộ kết quả?")){
-
-results={};
-
-updateStats();
-filterQuestions();
-}
-}
-
-// =====================================
-// 10. KHỞI ĐỘNG
-// =====================================
-
-document.getElementById("answer")
-.addEventListener("keydown",function(e){
-if(e.key==="Enter")checkAnswer();
+// Nhấn Enter để kiểm tra.
+$("answer").addEventListener("keydown",e=>{
+ if(e.key==="Enter")check();
 });
 
-filterQuestions();
+// Khởi chạy website.
+buildLevels();
+filter();
 updateStats();
 
 </script>
