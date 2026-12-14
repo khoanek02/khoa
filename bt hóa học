@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KHTN 8 - Siêu thử thách</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#eef2ff;color:#202d45}
+header{background:linear-gradient(120deg,#172554,#4f46e5,#9333ea);color:white;text-align:center;padding:35px 15px}
+header h1{font-size:30px}
+header p{opacity:.9}
+.container{max-width:1050px;margin:25px auto;padding:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat,.panel{background:white;border-radius:14px;padding:20px;box-shadow:0 3px 14px #0000000c}
+.stat{text-align:center}
+.stat strong{font-size:27px;color:#4f46e5;display:block}
+.stat small{color:#64748b}
+.panel{margin-bottom:18px}
+h2{font-size:20px}
+select,input{padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:white}
+select{width:100%;margin:7px 0}
+button{padding:12px 17px;border:0;border-radius:8px;color:white;background:#4f46e5;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(.9)}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:15px 0}
+.level{padding:13px 5px;text-align:center;border-radius:10px;background:#e2e8f0;color:#334155;cursor:pointer;font-size:13px;font-weight:bold}
+.level.active{background:#4f46e5;color:white}
+.level span{display:block;font-size:21px;margin-bottom:6px}
+.progress{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:15px 0}
+.bar{height:100%;width:0;background:#16a34a;transition:.3s}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#64748b}
+.question{background:#f1f5ff;padding:24px;border-radius:12px;margin:20px 0;line-height:1.7}
+.question h2{font-size:21px;color:#253b70}
+.subject{color:#4f46e5;font-weight:bold;font-size:13px}
+.answer{width:100%;margin:10px 0;border:2px solid #cbd5e1}
+.buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.green{background:#16a34a}
+.orange{background:#ea8b18}
+.gray{background:#64748b}
+.feedback{display:none;padding:15px;border-radius:10px;margin-top:15px;line-height:1.7}
+.ok{background:#dcfce7;color:#166534}
+.bad{background:#fee2e2;color:#991b1b}
+.hint{background:#fff7db;color:#805500;padding:12px;border-radius:8px;margin-top:12px;display:none}
+#resultList{line-height:2}
+footer{text-align:center;padding:25px;color:#64748b}
+@media(max-width:650px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.levels{grid-template-columns:repeat(2,1fr)}
+.toolbar{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🧪 KHTN 8 - SIÊU THỬ THÁCH</h1>
+<p>HỆ THỐNG LUYỆN TẬP KHOA HỌC TỰ NHIÊN LỚP 8</p>
+<p>Học tập • Tư duy • Chinh phục</p>
+</header>
+
+<div class="container">
+
+<div class="stats">
+<div class="stat"><strong id="done">0</strong><small>Bài đã làm</small></div>
+<div class="stat"><strong id="score">0</strong><small>Câu đúng</small></div>
+<div class="stat"><strong id="percent">0%</strong><small>Chính xác</small></div>
+<div class="stat"><strong id="total">25</strong><small>Tổng bài hiện có</small></div>
+</div>
+
+<div class="panel">
+<h2>🏆 Chọn cấp độ</h2>
+<div class="levels" id="levels"></div>
+
+<div class="toolbar">
+<div>
+<label>📚 Chuyên đề</label>
+<select id="topic" onchange="changeFilter()">
+<option value="all">Tất cả chuyên đề</option>
+<option value="chem">Hóa học</option>
+<option value="physics">Vật lí</option>
+<option value="biology">Sinh học</option>
+</select>
+</div>
+<div>
+<label>📝 Chế độ</label>
+<select id="mode" onchange="changeFilter()">
+<option value="all">Tất cả bài tập</option>
+<option value="unanswered">Chỉ bài chưa làm</option>
+<option value="wrong">Chỉ bài làm sai</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<div class="meta">
+<span id="number">Bài 1</span>
+<span id="difficulty">Cấp độ 1</span>
+</div>
+
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<div class="question">
+<div class="subject" id="subject">HÓA HỌC</div>
+<h2 id="question">Đang tải bài tập...</h2>
+<p id="description"></p>
+</div>
+
+<label><b>✍️ Nhập câu trả lời:</b></label>
+<input id="answer" class="answer" placeholder="Nhập đáp án của em tại đây...">
+
+<div class="buttons">
+<button onclick="check()">✓ Kiểm tra</button>
+<button class="orange" onclick="hint()">💡 Gợi ý</button>
+<button class="gray" onclick="showSolution()">👁 Đáp án</button>
+<button onclick="next()">➡ Bài tiếp</button>
+</div>
+
+<div class="hint" id="hintBox"></div>
+<div class="feedback" id="feedback"></div>
+</div>
+
+<div class="panel">
+<h2>📊 Bảng thành tích</h2>
+<p id="resultList">Chưa có bài làm.</p>
+<button class="gray" onclick="resetAll()">↻ Xóa kết quả</button>
+</div>
+
+</div>
+
+<footer>KHTN 8 | Chinh phục tri thức khoa học</footer>
+
+<script>
+
+// DỮ LIỆU BÀI TẬP
+// Câu trả lời được viết theo dạng đáp án chuẩn.
+
+const data = [
+
+/* CẤP 1 - MỚI HỌC */
+
+{lv:1,t:"chem",q:"Nguyên tố hóa học có kí hiệu O là nguyên tố nào?",a:"oxi",h:"Đây là nguyên tố cần thiết cho sự hô hấp.",s:"O là kí hiệu hóa học của oxi."},
+
+{lv:1,t:"chem",q:"Nguyên tử Natri có kí hiệu hóa học là gì?",a:"na",h:"Kí hiệu gồm hai chữ cái.",s:"Natri có kí hiệu là Na."},
+
+{lv:1,t:"chem",q:"Phân tử nước có công thức hóa học là gì?",a:"h2o",h:"Phân tử gồm hiđro và oxi.",s:"Công thức hóa học của nước là H₂O."},
+
+{lv:1,t:"physics",q:"Đơn vị đo lực trong hệ SI là gì?",a:"n",h:"Tên đơn vị được đặt theo tên một nhà khoa học.",s:"Đơn vị đo lực là niutơn (N)."},
+
+{lv:1,t:"biology",q:"Đơn vị cấu tạo cơ bản của cơ thể sống là gì?",a:"tế bào",h:"Cơ thể sống được tạo nên từ các đơn vị nhỏ này.",s:"Tế bào là đơn vị cấu tạo và chức năng cơ bản của cơ thể sống."},
+
+/* CẤP 2 - BÌNH THƯỜNG */
+
+{lv:2,t:"chem",q:"Lập công thức hóa học của hợp chất tạo bởi Al hóa trị III và O hóa trị II.",a:"al2o3",h:"Áp dụng quy tắc hóa trị chéo.",s:"Al₂O₃."},
+
+{lv:2,t:"chem",q:"Cân bằng: H₂ + O₂ → H₂O. Nhập hệ số theo thứ tự chất từ trái sang phải.",a:"2,1,2",h:"Cân bằng nguyên tử oxi trước.",s:"2H₂ + O₂ → 2H₂O. Hệ số: 2, 1, 2."},
+
+{lv:2,t:"physics",q:"Một vật chịu lực ép 100 N trên diện tích 0,5 m². Tính áp suất (Pa).",a:"200",h:"Áp dụng p = F/S.",s:"p = 100/0,5 = 200 Pa."},
+
+{lv:2,t:"physics",q:"Một vật có khối lượng 2 kg. Lấy g = 10 N/kg. Trọng lượng vật bằng bao nhiêu N?",a:"20",h:"P = 10m.",s:"P = 2 × 10 = 20 N."},
+
+{lv:2,t:"biology",q:"Hồng cầu có chức năng chính gì trong máu?",a:"vận chuyển khí",h:"Hồng cầu chứa huyết sắc tố.",s:"Hồng cầu chủ yếu vận chuyển oxi và một phần cacbon đioxit."},
+
+/* CẤP 3 - TƯ DUY */
+
+{lv:3,t:"chem",q:"Cho 4,8 g Mg phản ứng hết với oxi. Biết Mg = 24, O = 16. Tính khối lượng MgO thu được (g).",a:"8",h:"Mg + O₂ → MgO. Tính số mol Mg trước.",s:"nMg = 4,8/24 = 0,2 mol. Theo phương trình, nMgO = 0,2 mol. m = 0,2 × 40 = 8 g."},
+
+{lv:3,t:"chem",q:"Cân bằng phương trình: Fe + O₂ → Fe₂O₃. Nhập các hệ số.",a:"4,3,2",h:"Cân bằng Fe trước rồi đến O.",s:"4Fe + 3O₂ → 2Fe₂O₃."},
+
+{lv:3,t:"physics",q:"Một vật có trọng lượng 60 N đặt trên mặt bàn, diện tích tiếp xúc 0,02 m². Tính áp suất (Pa).",a:"3000",h:"Áp suất bằng lực ép chia diện tích bị ép.",s:"p = 60/0,02 = 3000 Pa."},
+
+{lv:3,t:"physics",q:"Một điểm nằm trong nước có độ sâu 2 m. Cho trọng lượng riêng của nước là 10000 N/m³. Tính áp suất chất lỏng (Pa).",a:"20000",h:"Dùng công thức p = d × h.",s:"p = 10000 × 2 = 20000 Pa."},
+
+{lv:3,t:"biology",q:"Tim người có bao nhiêu ngăn?",a:"4",h:"Gồm hai tâm nhĩ và hai tâm thất.",s:"Tim người có 4 ngăn."},
+
+/* CẤP 4 - HỌC SINH GIỎI */
+
+{lv:4,t:"chem",q:"Đốt cháy hoàn toàn 12 g cacbon trong oxi tạo CO₂. Tính khối lượng CO₂. Biết C = 12, O = 16.",a:"44",h:"C + O₂ → CO₂. Tính số mol C.",s:"nC = 12/12 = 1 mol. nCO₂ = 1 mol. mCO₂ = 44 g."},
+
+{lv:4,t:"chem",q:"Cho 5,6 g Fe phản ứng với dung dịch HCl dư. Tính thể tích khí H₂ ở điều kiện chuẩn 25°C, 1 bar. Biết thể tích mol khí là 24,79 L/mol.",a:"2,479",h:"Fe + 2HCl → FeCl₂ + H₂.",s:"nFe = 5,6/56 = 0,1 mol. nH₂ = 0,1 mol. V = 0,1 × 24,79 = 2,479 L."},
+
+{lv:4,t:"physics",q:"Một khối hộp có trọng lượng 240 N, diện tích đáy 0,04 m². Khi đặt nằm trên đáy này, áp suất bằng bao nhiêu Pa?",a:"6000",h:"Chú ý đổi đúng diện tích trước khi tính.",s:"p = 240/0,04 = 6000 Pa."},
+
+{lv:4,t:"physics",q:"Một vật có khối lượng 2 kg và thể tích 0,001 m³ được nhúng chìm hoàn toàn trong nước. Cho trọng lượng riêng nước là 10000 N/m³. Tính lực đẩy Archimedes (N).",a:"10",h:"FA = d × V.",s:"FA = 10000 × 0,001 = 10 N."},
+
+{lv:4,t:"biology",q:"Trong quá trình hô hấp tế bào, chất hữu cơ kết hợp với khí nào để giải phóng năng lượng?",a:"oxi",h:"Đây là loại khí cơ thể lấy từ môi trường.",s:"Oxi được sử dụng trong hô hấp tế bào để giải phóng năng lượng từ chất hữu cơ."},
+
+/* CẤP 5 - CHUYÊN GIA */
+
+{lv:5,t:"chem",q:"Nung hoàn toàn 25 g CaCO₃. Phương trình: CaCO₃ → CaO + CO₂. Biết CaCO₃ = 100 g/mol. Tính khối lượng CaO thu được (g).",a:"14",h:"Tính số mol CaCO₃ rồi dùng tỉ lệ phương trình.",s:"nCaCO₃ = 25/100 = 0,25 mol. nCaO = 0,25 mol. mCaO = 0,25 × 56 = 14 g."},
+
+{lv:5,t:"chem",q:"Hỗn hợp gồm 6,5 g Zn phản ứng vừa đủ với HCl. Zn + 2HCl → ZnCl₂ + H₂. Biết Zn = 65. Tính thể tích H₂ ở điều kiện chuẩn 25°C, 1 bar (L). Vm = 24,79 L/mol.",a:"2,479",h:"Tính số mol Zn và áp dụng tỉ lệ mol Zn : H₂ = 1 : 1.",s:"nZn = 6,5/65 = 0,1 mol. V H₂ = 0,1 × 24,79 = 2,479 L."},
+
+{lv:5,t:"physics",q:"Một vật có khối lượng 5 kg, thể tích 0,004 m³ được nhúng chìm hoàn toàn trong nước. Lấy g = 10 N/kg, trọng lượng riêng nước 10000 N/m³. Tính hợp lực hướng xuống tác dụng lên vật khi vật đứng yên tương đối với nước (N).",a:"10",h:"Tính trọng lượng P = mg và lực đẩy FA = dV. Hợp lực hướng xuống bằng P - FA.",s:"P = 5 × 10 = 50 N. FA = 10000 × 0,004 = 40 N. Hợp lực = 10 N hướng xuống."},
+
+{lv:5,t:"physics",q:"Một vật có trọng lượng 120 N. Khi đặt trên mặt bàn, áp suất là 6000 Pa. Tính diện tích tiếp xúc (m²).",a:"0,02",h:"Biến đổi công thức p = F/S để tìm S.",s:"S = F/p = 120/6000 = 0,02 m²."},
+
+{lv:5,t:"biology",q:"Một người hít vào 500 mL không khí mỗi nhịp và thở 15 nhịp trong một phút. Tính thể tích không khí hít vào trong một phút (L).",a:"7,5",h:"Nhân thể tích mỗi nhịp với số nhịp, sau đó đổi mL sang L.",s:"500 × 15 = 7500 mL = 7,5 L."}
+
+];
+
+const levelNames=[
+"🌱 Mới học",
+"📘 Bình thường",
+"🧠 Tư duy",
+"🏅 Học sinh giỏi",
+"👑 Chuyên gia"
+];
+
+const topicNames={
+chem:"HÓA HỌC",
+physics:"VẬT LÍ",
+biology:"SINH HỌC"
+};
+
+let level=1;
+let current=0;
+let list=[];
+let results={};
+
+const levels=document.getElementById("levels");
+
+levelNames.forEach((name,i)=>{
+let div=document.createElement("div");
+div.className="level";
+div.innerHTML="<span>"+(i+1)+"</span>"+name;
+div.onclick=()=>{level=i+1;changeFilter()};
+levels.appendChild(div);
+});
+
+function changeFilter(){
+let topic=document.getElementById("topic").value;
+let mode=document.getElementById("mode").value;
+
+list=data.map((q,i)=>({...q,id:i})).filter(q=>{
+if(q.lv!==level)return false;
+if(topic!=="all"&&q.t!==topic)return false;
+if(mode==="unanswered"&&results[q.id])return false;
+if(mode==="wrong"&&(!results[q.id]||results[q.id].correct))return false;
+return true;
+});
+
+current=0;
+document.querySelectorAll(".level").forEach((e,i)=>{
+e.classList.toggle("active",i===level-1);
+});
+
+document.getElementById("total").textContent=list.length;
+render();
+}
+
+function render(){
+let q=list[current];
+
+if(!q){
+document.getElementById("question").textContent="🎉 Đã hết bài tập ở lựa chọn này!";
+document.getElementById("description").textContent="Hãy đổi chuyên đề hoặc chế độ để tiếp tục.";
+document.getElementById("subject").textContent="";
+document.getElementById("answer").value="";
+document.getElementById("feedback").style.display="none";
+return;
+}
+
+document.getElementById("number").textContent="Bài "+(current+1)+" / "+list.length;
+document.getElementById("difficulty").textContent=levelNames[level-1];
+document.getElementById("subject").textContent=topicNames[q.t];
+document.getElementById("question").textContent=q.q;
+document.getElementById("description").textContent="Hãy suy nghĩ và trình bày cách giải của em.";
+document.getElementById("answer").value="";
+document.getElementById("hintBox").style.display="none";
+document.getElementById("feedback").style.display="none";
+document.getElementById("bar").style.width=(current/list.length*100)+"%";
+}
+
+function normalize(s){
+return s.toLowerCase().trim()
+.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+.replace(/₀/g,"0").replace(/₁/g,"1")
+.replace(/₂/g,"2").replace(/₃/g,"3")
+.replace(/\s/g,"").replace(/,/g,".")
+.replace(/pa|n|kg|mol|l/g,"");
+}
+
+function check(){
+let q=list[current];
+if(!q)return;
+
+let input=document.getElementById("answer").value;
+if(!input.trim()){alert("Em chưa nhập câu trả lời!");return;}
+
+let correct=normalize(input)===normalize(q.a);
+
+results[q.id]={correct:correct,input:input};
+
+let f=document.getElementById("feedback");
+f.style.display="block";
+f.className="feedback "+(correct?"ok":"bad");
+
+f.innerHTML=correct
+?"🎉 <b>Chính xác!</b><br>Em đã hoàn thành đúng bài tập."
+:"❌ <b>Chưa chính xác!</b><br>Hãy thử lại hoặc xem gợi ý.";
+
+updateStats();
+}
+
+function hint(){
+let q=list[current];
+if(!q)return;
+let h=document.getElementById("hintBox");
+h.style.display="block";
+h.textContent="💡 Gợi ý: "+q.h;
+}
+
+function showSolution(){
+let q=list[current];
+if(!q)return;
+let f=document.getElementById("feedback");
+f.style.display="block";
+f.className="feedback ok";
+f.innerHTML="<b>📖 Lời giải:</b><br>"+q.s;
+}
+
+function next(){
+if(!list.length)return;
+current=(current+1)%list.length;
+render();
+}
+
+function updateStats(){
+let done=Object.keys(results).length;
+let score=Object.values(results).filter(x=>x.correct).length;
+document.getElementById("done").textContent=done;
+document.getElementById("score").textContent=score;
+document.getElementById("percent").textContent=
+done?Math.round(score/done*100)+"%":"0%";
+
+document.getElementById("resultList").textContent=
+"Đã làm "+done+" bài. Đúng "+score+" bài. Sai "+(done-score)+" bài.";
+}
+
+function resetAll(){
+if(confirm("Xóa toàn bộ kết quả học tập?")){
+results={};
+updateStats();
+changeFilter();
+}
+}
+
+document.getElementById("answer").addEventListener("keydown",e=>{
+if(e.key==="Enter")check();
+});
+
+changeFilter();
+</script>
+</body>
+</html>
